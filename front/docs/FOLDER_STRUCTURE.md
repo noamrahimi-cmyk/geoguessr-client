@@ -2,6 +2,8 @@
 
 ```
 front/
+├── .vscode/
+│   └── settings.json             # Format on save, rulers, TypeScript SDK
 ├── docs/                         # Internal documentation (this folder)
 ├── public/                       # Static assets
 ├── src/
@@ -31,7 +33,8 @@ front/
 │   │
 │   ├── contexts/                 # React Contexts
 │   │   ├── AuthContext/
-│   │   │   ├── AuthContext.tsx   # Provider + mock auth logic
+│   │   │   ├── auth.context.ts   # Context object only (satisfies react-refresh rule)
+│   │   │   ├── AuthContext.tsx   # AuthProvider component + mock auth logic
 │   │   │   └── index.ts
 │   │   └── index.ts              # Barrel export
 │   │
@@ -54,38 +57,59 @@ front/
 │       │
 │       ├── Login/
 │       │   ├── Login.tsx
-│       │   ├── Login.style.ts
+│       │   ├── Login.style.ts    # styled() components for Login
 │       │   └── index.ts
 │       │
 │       └── MapPage/
 │           ├── MapPage.tsx        # Page orchestrator
-│           ├── MapPage.style.ts
+│           ├── MapPage.style.ts   # styled() components for MapPage
 │           ├── index.ts
+│           ├── constants/         # MapPage-specific constants
+│           │   ├── mapPage.constants.ts
+│           │   └── index.ts
 │           └── components/        # Components used only in MapPage
 │               │
 │               ├── CoordinateSearchBar/
 │               │   ├── CoordinateSearchBar.tsx
 │               │   ├── CoordinateSearchBar.style.ts
-│               │   └── index.ts
+│               │   ├── index.ts
+│               │   └── interfaces/
+│               │       ├── CoordinateSearchBarProps.ts
+│               │       └── index.ts
 │               │
 │               ├── DrawingToolbar/
 │               │   ├── DrawingToolbar.tsx
 │               │   ├── DrawingToolbar.style.ts
-│               │   └── index.ts
+│               │   ├── index.ts
+│               │   ├── constants/
+│               │   │   ├── drawingTools.constants.ts
+│               │   │   └── index.ts
+│               │   └── interfaces/
+│               │       ├── DrawingToolbarProps.ts
+│               │       ├── DrawingToolConfig.ts
+│               │       └── index.ts
 │               │
 │               └── MapView/
-│                   ├── MapView.tsx          # MapContainer wrapper
+│                   ├── MapView.tsx
 │                   ├── MapView.style.ts
 │                   ├── index.ts
+│                   ├── interfaces/
+│                   │   ├── MapViewProps.ts
+│                   │   └── index.ts
 │                   ├── hooks/               # Hooks local to MapView
 │                   │   ├── useMapUrlSync.ts
 │                   │   ├── useDrawingControl.ts
 │                   │   └── index.ts
 │                   └── controllers/         # Headless react-leaflet controllers
-│                       ├── MapEventHandler.tsx
-│                       ├── FlyToController.tsx
 │                       ├── DrawingControlManager.tsx
-│                       └── index.ts
+│                       ├── FlyToController.tsx
+│                       ├── MapEventHandler.tsx
+│                       ├── index.ts
+│                       └── interfaces/
+│                           ├── DrawingControlManagerProps.ts
+│                           ├── FlyToControllerProps.ts
+│                           ├── MapEventHandlerProps.ts
+│                           └── index.ts
 │
 ├── index.html
 ├── package.json
@@ -104,6 +128,9 @@ front/
 | `src/components/` | Component used in **2+ pages** |
 | `src/hooks/` | Hook used in **2+ components/pages** |
 | `src/utils/` | Utility used in **2+ files** |
+| `src/interfaces/` | Interface used in **2+ files** |
+| `src/constants/` | Constant used in **2+ files** |
 | `pages/X/components/` | Component only used in page X |
 | `pages/X/components/Y/hooks/` | Hook only used in component Y |
-| `pages/X/components/Y/utils/` | Utility only used in component Y |
+| `pages/X/components/Y/interfaces/` | Interface only used in component Y |
+| `pages/X/components/Y/constants/` | Constants only used in component Y |

@@ -1,13 +1,12 @@
-import type { SxProps, Theme } from '@mui/material/styles';
+import Box from '@mui/material/Box';
+import { styled } from '@mui/material/styles';
 
-export const mapViewStyles = {
-  mapContainer: {
+export const MapContainerBox = styled(Box)({
+  width: '100%',
+  height: '100%',
+  // Ensure the Leaflet map fills the container
+  '& .leaflet-container': {
     width: '100%',
     height: '100%',
-    // Ensure the Leaflet map fills the container
-    '& .leaflet-container': {
-      width: '100%',
-      height: '100%',
-    },
-  } satisfies SxProps<Theme>,
-};
+  },
+});

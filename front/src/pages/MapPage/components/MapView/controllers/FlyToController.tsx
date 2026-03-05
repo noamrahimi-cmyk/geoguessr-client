@@ -1,12 +1,8 @@
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 
+import type { FlyToControllerProps } from './interfaces';
 import { FLY_TO_DURATION, FLY_TO_ZOOM } from '@/constants';
-import type { Coordinates } from '@/interfaces';
-
-interface FlyToControllerProps {
-  target: Coordinates | null;
-}
 
 /**
  * Headless controller component — renders nothing.
@@ -14,7 +10,8 @@ interface FlyToControllerProps {
  *
  * Smoothly flies the map to the target coordinates when they change.
  */
-const FlyToController = ({ target }: FlyToControllerProps) => {
+
+export const FlyToController = ({ target }: FlyToControllerProps) => {
   const map = useMap();
 
   useEffect(() => {
@@ -24,5 +21,3 @@ const FlyToController = ({ target }: FlyToControllerProps) => {
 
   return null;
 };
-
-export default FlyToController;

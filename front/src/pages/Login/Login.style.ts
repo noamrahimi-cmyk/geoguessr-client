@@ -1,68 +1,72 @@
-import type { SxProps, Theme } from '@mui/material/styles';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import { styled } from '@mui/material/styles';
+import MapIcon from '@mui/icons-material/Map';
 
-export const loginPageStyles = {
-  root: {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'linear-gradient(135deg, #0D47A1 0%, #1565C0 40%, #1976D2 100%)',
-  } satisfies SxProps<Theme>,
+export const Root = styled(Box)({
+  minHeight: '100vh',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  background: 'linear-gradient(135deg, #0D47A1 0%, #1565C0 40%, #1976D2 100%)',
+});
 
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    p: 4,
-    borderRadius: 3,
-    boxShadow: '0 24px 64px rgba(0,0,0,0.3)',
-  } satisfies SxProps<Theme>,
+export const Card = styled(Paper)({
+  width: '100%',
+  maxWidth: 420,
+  padding: '32px',
+  borderRadius: '24px',
+  boxShadow: '0 24px 64px rgba(0,0,0,0.3)',
+});
 
-  logoContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    mb: 3,
-  } satisfies SxProps<Theme>,
+export const LogoContainer = styled(Box)({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  marginBottom: '24px',
+});
 
-  logoIcon: {
-    fontSize: 48,
-    color: 'primary.main',
-    mb: 1,
-  } satisfies SxProps<Theme>,
+export const LogoIcon = styled(MapIcon)(({ theme }) => ({
+  fontSize: 48,
+  color: theme.palette.primary.main,
+  marginBottom: '8px',
+}));
 
-  title: {
-    fontWeight: 700,
-    color: 'text.primary',
-    letterSpacing: '-0.5px',
-  } satisfies SxProps<Theme>,
+export const Title = styled(Typography)({
+  fontWeight: 700,
+  letterSpacing: '-0.5px',
+});
 
-  subtitle: {
-    color: 'text.secondary',
-    mt: 0.5,
-  } satisfies SxProps<Theme>,
+export const Subtitle = styled(Typography)(({ theme }) => ({
+  color: theme.palette.text.secondary,
+  marginTop: '4px',
+}));
 
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-    mt: 3,
-  } satisfies SxProps<Theme>,
+export const Form = styled('form')({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  marginTop: '24px',
+});
 
-  submitButton: {
-    mt: 1,
-    py: 1.5,
-    fontSize: '1rem',
-    fontWeight: 600,
-  } satisfies SxProps<Theme>,
+export const SubmitButton = styled(Button)({
+  marginTop: '8px',
+  paddingTop: '12px',
+  paddingBottom: '12px',
+  fontSize: '1rem',
+  fontWeight: 600,
+});
 
-  errorAlert: {
-    mt: 1,
-  } satisfies SxProps<Theme>,
+export const ErrorAlert = styled(Alert)({
+  marginTop: '8px',
+});
 
-  demoHint: {
-    mt: 2,
-    textAlign: 'center',
-    color: 'text.secondary',
-    fontSize: '0.75rem',
-  } satisfies SxProps<Theme>,
-};
+export const DemoHint = styled(Typography)(({ theme }) => ({
+  marginTop: '16px',
+  textAlign: 'center',
+  color: theme.palette.text.secondary,
+  fontSize: '0.75rem',
+}));

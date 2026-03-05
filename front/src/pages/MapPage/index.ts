@@ -1,1 +1,1 @@
-export { default as MapPage } from './MapPage';
+export { MapPage } from './MapPage';

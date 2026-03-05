@@ -1,1 +1,1 @@
-export { default as CoordinateSearchBar } from './CoordinateSearchBar';
+export { CoordinateSearchBar } from './CoordinateSearchBar';

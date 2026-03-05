@@ -1,21 +1,25 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import Paper from '@mui/material/Paper';
+import { useLocation, useNavigate } from 'react-router-dom';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import MapIcon from '@mui/icons-material/Map';
 
 import { ROUTES } from '@/constants';
 import { useAuth } from '@/hooks';
 import type { LoginCredentials } from '@/interfaces';
 
-import { loginPageStyles as styles } from './Login.style';
+import {
+  Card,
+  DemoHint,
+  ErrorAlert,
+  Form,
+  LogoContainer,
+  LogoIcon,
+  Root,
+  Subtitle,
+  SubmitButton,
+  Title,
+} from './Login.style';
 
-const Login = () => {
+export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
@@ -29,12 +33,11 @@ const Login = () => {
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? ROUTES.MAP;
 
-  const handleChange = (field: keyof LoginCredentials) => (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    setCredentials((prev) => ({ ...prev, [field]: event.target.value }));
-    if (error) setError(null);
-  };
+  const handleChange =
+    (field: keyof LoginCredentials) => (event: React.ChangeEvent<HTMLInputElement>) => {
+      setCredentials((prev) => ({ ...prev, [field]: event.target.value }));
+      if (error) setError(null);
+    };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -58,19 +61,15 @@ const Login = () => {
   };
 
   return (
-    <Box sx={styles.root}>
-      <Paper elevation={0} sx={styles.card}>
-        <Box sx={styles.logoContainer}>
-          <MapIcon sx={styles.logoIcon} />
-          <Typography variant="h5" sx={styles.title}>
-            Map Platform
-          </Typography>
-          <Typography variant="body2" sx={styles.subtitle}>
-            Sign in to access the interactive map
-          </Typography>
-        </Box>
+    <Root>
+      <Card elevation={0}>
+        <LogoContainer>
+          <LogoIcon />
+          <Title variant="h5">Map Platform</Title>
+          <Subtitle variant="body2">Sign in to access the interactive map</Subtitle>
+        </LogoContainer>
 
-        <Box component="form" onSubmit={handleSubmit} sx={styles.form} noValidate>
+        <Form onSubmit={handleSubmit} noValidate>
           <TextField
             label="Username"
             name="username"
@@ -94,30 +93,15 @@ const Login = () => {
             disabled={isSubmitting}
           />
 
-          {error && (
-            <Alert severity="error" sx={styles.errorAlert}>
-              {error}
-            </Alert>
-          )}
+          {error && <ErrorAlert severity="error">{error}</ErrorAlert>}
 
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            disabled={isSubmitting}
-            sx={styles.submitButton}
-            startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" /> : null}
-          >
+          <SubmitButton type="submit" variant="contained" fullWidth disabled={isSubmitting}>
             {isSubmitting ? 'Signing in…' : 'Sign In'}
-          </Button>
-        </Box>
+          </SubmitButton>
+        </Form>
 
-        <Typography sx={styles.demoHint}>
-          Demo: enter any non-empty username and password
-        </Typography>
-      </Paper>
-    </Box>
+        <DemoHint variant="body2">Demo: enter any non-empty username and password</DemoHint>
+      </Card>
+    </Root>
   );
 };
-
-export default Login;

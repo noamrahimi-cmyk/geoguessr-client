@@ -10,8 +10,7 @@ import { AuthContext } from './auth.context';
  * Mock authentication — simulates an async login API call.
  * Replace with real API calls when backend is connected.
  */
-const mockLogin = async (credentials: LoginCredentials): Promise<{ token: string; user: User }> => {
-  return new Promise((resolve, reject) => {
+const mockLogin = async (credentials: LoginCredentials): Promise<{ token: string; user: User }> => new Promise((resolve, reject) => {
     setTimeout(() => {
       if (credentials.username && credentials.password) {
         resolve({
@@ -28,7 +27,6 @@ const mockLogin = async (credentials: LoginCredentials): Promise<{ token: string
       }
     }, 800);
   });
-};
 
 const initialState: AuthState = {
   user: null,

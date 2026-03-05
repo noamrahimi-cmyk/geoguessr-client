@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks';
  * Shows a loading indicator while the auth state is being restored from storage.
  * Redirects to login and preserves the intended destination for post-login redirect.
  */
-const ProtectedRoute = () => {
+export const ProtectedRoute = () => {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
@@ -30,5 +30,3 @@ const ProtectedRoute = () => {
 
   return <Outlet />;
 };
-
-export default ProtectedRoute;

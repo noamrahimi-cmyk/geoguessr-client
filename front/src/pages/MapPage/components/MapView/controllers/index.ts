@@ -1,3 +1,3 @@
-export { default as MapEventHandler } from './MapEventHandler';
-export { default as FlyToController } from './FlyToController';
-export { default as DrawingControlManager } from './DrawingControlManager';
+export { DrawingControlManager } from './DrawingControlManager';
+export { FlyToController } from './FlyToController';
+export { MapEventHandler } from './MapEventHandler';

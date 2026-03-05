@@ -1,33 +1,20 @@
 import { useCallback } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
-import Box from '@mui/material/Box';
 
-import {
-  MAX_ZOOM,
-  MIN_ZOOM,
-  SATELLITE_TILE_ATTRIBUTION,
-  SATELLITE_TILE_URL,
-} from '@/constants';
-import type { Coordinates, DrawingTool } from '@/interfaces';
+import { MAX_ZOOM, MIN_ZOOM, SATELLITE_TILE_ATTRIBUTION, SATELLITE_TILE_URL } from '@/constants';
+import type { DrawingTool } from '@/interfaces';
 
-import {
-  DrawingControlManager,
-  FlyToController,
-  MapEventHandler,
-} from './controllers';
+import { DrawingControlManager, FlyToController, MapEventHandler } from './controllers';
 import { useMapUrlSync } from './hooks';
-import { mapViewStyles as styles } from './MapView.style';
-
-interface MapViewProps {
-  flyToTarget: Coordinates | null;
-}
+import { MapContainerBox } from './MapView.style';
+import type { MapViewProps } from './interfaces';
 
 /**
  * Core map component.
  * Renders a full-screen Leaflet map with satellite tiles, URL state sync,
  * coordinate fly-to, and drawing tool integration.
  */
-const MapView = ({ flyToTarget }: MapViewProps) => {
+export const MapView = ({ flyToTarget }: MapViewProps) => {
   const { mapState, updatePosition, setActiveTool } = useMapUrlSync();
 
   const handleDrawComplete = useCallback(
@@ -38,7 +25,7 @@ const MapView = ({ flyToTarget }: MapViewProps) => {
   );
 
   return (
-    <Box sx={styles.mapContainer}>
+    <MapContainerBox>
       <MapContainer
         center={[mapState.lat, mapState.lng]}
         zoom={mapState.zoom}
@@ -57,13 +44,8 @@ const MapView = ({ flyToTarget }: MapViewProps) => {
         {/* Headless controllers — must be inside MapContainer */}
         <MapEventHandler onPositionChange={updatePosition} />
         <FlyToController target={flyToTarget} />
-        <DrawingControlManager
-          activeTool={mapState.tool}
-          onDrawComplete={handleDrawComplete}
-        />
+        <DrawingControlManager activeTool={mapState.tool} onDrawComplete={handleDrawComplete} />
       </MapContainer>
-    </Box>
+    </MapContainerBox>
   );
 };
-
-export default MapView;

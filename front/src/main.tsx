@@ -8,7 +8,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 
 import { AuthProvider } from '@/contexts';
 import { theme } from '@/theme';
-import App from './App';
+import { App } from './App';
 
 // Leaflet CSS — must be imported before leaflet-draw CSS
 import 'leaflet/dist/leaflet.css';

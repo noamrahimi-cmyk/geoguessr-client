@@ -51,5 +51,17 @@ module.exports = {
     'eqeqeq': ['error', 'always'],
     'react-hooks/rules-of-hooks': 'error',
     'react-hooks/exhaustive-deps': 'warn',
+
+    /* Style: enforce arrow function expression bodies where possible */
+    'arrow-body-style': ['error', 'as-needed'],
+
+    /* Style: ban default exports — always use named exports */
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'ExportDefaultDeclaration',
+        message: 'Default exports are not allowed. Use named exports instead.',
+      },
+    ],
   },
 };

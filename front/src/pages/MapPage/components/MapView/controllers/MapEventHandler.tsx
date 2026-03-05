@@ -1,8 +1,6 @@
 import { useMapEvents } from 'react-leaflet';
 
-interface MapEventHandlerProps {
-  onPositionChange: (lat: number, lng: number, zoom: number) => void;
-}
+import type { MapEventHandlerProps } from './interfaces';
 
 /**
  * Headless controller component — renders nothing.
@@ -11,7 +9,8 @@ interface MapEventHandlerProps {
  * Listens to map move/zoom events and propagates position changes upward
  * so they can be written to the URL.
  */
-const MapEventHandler = ({ onPositionChange }: MapEventHandlerProps) => {
+
+export const MapEventHandler = ({ onPositionChange }: MapEventHandlerProps) => {
   useMapEvents({
     moveend: (e) => {
       const center = e.target.getCenter();
@@ -27,5 +26,3 @@ const MapEventHandler = ({ onPositionChange }: MapEventHandlerProps) => {
 
   return null;
 };
-
-export default MapEventHandler;

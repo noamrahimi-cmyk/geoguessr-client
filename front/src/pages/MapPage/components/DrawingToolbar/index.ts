@@ -1,1 +1,1 @@
-export { default as DrawingToolbar } from './DrawingToolbar';
+export { DrawingToolbar } from './DrawingToolbar';
