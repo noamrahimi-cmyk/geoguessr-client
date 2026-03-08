@@ -35,7 +35,10 @@ front/
 │   │   ├── AuthContext/
 │   │   │   ├── auth.context.ts   # Context object only (satisfies react-refresh rule)
 │   │   │   ├── AuthContext.tsx   # AuthProvider component + mock auth logic
-│   │   │   └── index.ts
+│   │   │   ├── index.ts
+│   │   │   └── interfaces/
+│   │   │       ├── AuthProviderProps.ts
+│   │   │       └── index.ts
 │   │   └── index.ts              # Barrel export
 │   │
 │   ├── hooks/                    # Global reusable hooks
@@ -68,6 +71,7 @@ front/
 │           │   ├── mapPage.constants.ts
 │           │   └── index.ts
 │           └── components/        # Components used only in MapPage
+│               ├── index.ts       # Barrel: exports all components + useMapUrlSync
 │               │
 │               ├── CoordinateSearchBar/
 │               │   ├── CoordinateSearchBar.tsx
@@ -82,11 +86,11 @@ front/
 │               │   ├── DrawingToolbar.style.ts
 │               │   ├── index.ts
 │               │   ├── constants/
-│               │   │   ├── drawingTools.constants.ts
+│               │   │   ├── drawingTools.constants.tsx  # .tsx — contains JSX icon nodes
 │               │   │   └── index.ts
 │               │   └── interfaces/
 │               │       ├── DrawingToolbarProps.ts
-│               │       ├── DrawingToolConfig.ts
+│               │       ├── DrawingToolConfig.ts        # includes icon: ReactNode field
 │               │       └── index.ts
 │               │
 │               └── MapView/

@@ -1,13 +1,26 @@
+// React
 import { useCallback } from 'react';
+
+// React Leaflet
 import { MapContainer, TileLayer } from 'react-leaflet';
 
+// Constants
 import { MAX_ZOOM, MIN_ZOOM, SATELLITE_TILE_ATTRIBUTION, SATELLITE_TILE_URL } from '@/constants';
-import type { DrawingTool } from '@/interfaces';
 
+// Interfaces
+import { DrawingTool } from '@/interfaces';
+
+// Local Controllers
 import { DrawingControlManager, FlyToController, MapEventHandler } from './controllers';
+
+// Local Hooks
 import { useMapUrlSync } from './hooks';
+
+// Local Interfaces
+import { MapViewProps } from './interfaces';
+
+// Styles
 import { MapContainerBox } from './MapView.style';
-import type { MapViewProps } from './interfaces';
 
 /**
  * Core map component.

@@ -1,4 +1,4 @@
-import type { Coordinates } from '@/interfaces';
+import { Coordinates } from '@/interfaces';
 
 /**
  * Parses a coordinate string into a Coordinates object.

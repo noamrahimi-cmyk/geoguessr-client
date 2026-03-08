@@ -1,6 +1,5 @@
-import Box from '@mui/material/Box';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
+// MUI
+import { Box, IconButton, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const Root = styled(Box)({

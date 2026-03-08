@@ -1,19 +1,20 @@
+// React
 import { useCallback } from 'react';
-import Tooltip from '@mui/material/Tooltip';
-import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
-import HexagonIcon from '@mui/icons-material/Hexagon';
-import type { ReactNode } from 'react';
 
-import type { DrawingTool } from '@/interfaces';
+// MUI
+import { Tooltip } from '@mui/material';
 
+// Interfaces
+import { DrawingTool } from '@/interfaces';
+
+// Local Constants
 import { DRAWING_TOOLS } from './constants';
-import type { DrawingToolConfig, DrawingToolbarProps } from './interfaces';
-import { Container, ToolButton, ToolDivider, ToolPaper } from './DrawingToolbar.style';
 
-const TOOL_ICONS: Record<DrawingToolConfig['id'], ReactNode> = {
-  radius: <RadioButtonCheckedIcon fontSize="small" />,
-  polygon: <HexagonIcon fontSize="small" />,
-};
+// Local Interfaces
+import { DrawingToolbarProps } from './interfaces';
+
+// Styles
+import { Container, ToolButton, ToolDivider, ToolPaper } from './DrawingToolbar.style';
 
 /**
  * Floating toolbar on the left side of the map for selecting drawing tools.
@@ -40,7 +41,7 @@ export const DrawingToolbar = ({ activeTool, onToolChange }: DrawingToolbarProps
                 aria-label={tool.label}
                 aria-pressed={activeTool === tool.id}
               >
-                {TOOL_ICONS[tool.id]}
+                {tool.icon}
               </ToolButton>
             </Tooltip>
           </span>

@@ -1,11 +1,22 @@
+// React
 import { useState } from 'react';
+
+// Router
 import { useLocation, useNavigate } from 'react-router-dom';
-import TextField from '@mui/material/TextField';
 
+// MUI
+import { TextField } from '@mui/material';
+
+// Constants
 import { ROUTES } from '@/constants';
-import { useAuth } from '@/hooks';
-import type { LoginCredentials } from '@/interfaces';
 
+// Hooks
+import { useAuth } from '@/hooks';
+
+// Interfaces
+import { LoginCredentials } from '@/interfaces';
+
+// Styles
 import {
   Card,
   DemoHint,

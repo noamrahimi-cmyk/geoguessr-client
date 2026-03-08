@@ -1,7 +1,5 @@
-import Box from '@mui/material/Box';
-import Divider from '@mui/material/Divider';
-import IconButton from '@mui/material/IconButton';
-import Paper from '@mui/material/Paper';
+// MUI
+import { Box, Divider, IconButton, Paper } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const Container = styled(Box)({

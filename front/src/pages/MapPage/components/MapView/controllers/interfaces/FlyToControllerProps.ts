@@ -1,4 +1,4 @@
-import type { Coordinates } from '@/interfaces';
+import { Coordinates } from '@/interfaces';
 
 export interface FlyToControllerProps {
   target: Coordinates | null;

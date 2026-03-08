@@ -1,7 +1,11 @@
+// React Leaflet
 import { useMap } from 'react-leaflet';
 
+// Local Hooks
 import { useDrawingControl } from '../hooks';
-import type { DrawingControlManagerProps } from './interfaces';
+
+// Local Interfaces
+import { DrawingControlManagerProps } from './interfaces';
 
 /**
  * Headless controller component — renders nothing.

@@ -1,4 +1,4 @@
-import type { Coordinates } from '@/interfaces';
+import { Coordinates } from '@/interfaces';
 
 export interface CoordinateSearchBarProps {
   onSearch: (coordinates: Coordinates) => void;

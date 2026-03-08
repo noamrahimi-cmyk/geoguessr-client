@@ -9,7 +9,8 @@
       "Bash(npm run build)",
       "Bash(npm outdated)",
       "Bash(npm run lint:fix)",
-      "Bash(\"c:/Users/Noam Rahimi/Desktop/GG:*)"
+      "Bash(\"c:/Users/Noam Rahimi/Desktop/GG:*)",
+      "Bash(node --version)"
     ]
   }
 }

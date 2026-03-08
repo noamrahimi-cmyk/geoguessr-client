@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet-draw';
 
-import type { DrawingTool } from '@/interfaces';
+import { DrawingTool } from '@/interfaces';
 
 /**
  * Manages Leaflet draw handlers for radius (circle) and polygon drawing tools.

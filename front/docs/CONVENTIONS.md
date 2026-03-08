@@ -144,7 +144,9 @@ Shared interfaces that are used across multiple components live in the global `s
 
 ## Constants
 
-**Never define constants inline inside component files** (except JSX-specific values like icon maps).
+**Never define constants inline inside component files.**
+
+Icon nodes (JSX) belong inside the constants file alongside the tool config they describe — not as a separate inline map inside the component.
 
 Constants that belong to a single component live in a dedicated `constants/` subfolder:
 
@@ -169,6 +171,18 @@ export { DrawingToolbar } from './DrawingToolbar';
 import { DrawingToolbar } from './components/DrawingToolbar/DrawingToolbar';
 ```
 
+Page-level `components/index.ts` barrels expose all sub-components and local hooks in a single import:
+```ts
+// MapPage/components/index.ts
+export { CoordinateSearchBar } from './CoordinateSearchBar';
+export { DrawingToolbar } from './DrawingToolbar';
+export { MapView } from './MapView';
+export { useMapUrlSync } from './MapView/hooks';
+
+// MapPage.tsx usage
+import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
+```
+
 ---
 
 ## ESLint Rules (Strict)
@@ -189,10 +203,75 @@ import { DrawingToolbar } from './components/DrawingToolbar/DrawingToolbar';
 
 ---
 
+## Import Organization
+
+Imports are organized into labeled sections with single-line comments. Order: external → internal → local.
+
+```ts
+// React
+import { useCallback, useState } from 'react';
+
+// Router
+import { useNavigate } from 'react-router-dom';
+
+// MUI
+import { Box, Tooltip } from '@mui/material';
+import { styled } from '@mui/material/styles';
+
+// MUI Icons
+import { Logout as LogoutIcon } from '@mui/icons-material';
+
+// Constants
+import { ROUTES } from '@/constants';
+
+// Hooks
+import { useAuth } from '@/hooks';
+
+// Interfaces
+import { DrawingTool } from '@/interfaces';
+
+// Local Constants
+import { ACTIVE_TOOL_LABELS } from './constants';
+
+// Local Components
+import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
+
+// Local Interfaces
+import { DrawingToolbarProps } from './interfaces';
+
+// Styles
+import { Root, MapWrapper } from './MapPage.style';
+```
+
+**MUI import rule**: always use unified barrel imports, never deep path imports.
+```ts
+// ✅ Correct
+import { Button, Paper, Tooltip } from '@mui/material';
+import { Search as SearchIcon } from '@mui/icons-material';
+
+// ❌ Wrong — deep path imports
+import Button from '@mui/material/Button';
+import SearchIcon from '@mui/icons-material/Search';
+```
+
+---
+
+## Constants Files with JSX
+
+Constants files that contain JSX (e.g. icon nodes) must use the `.tsx` extension:
+```
+DrawingToolbar/
+└── constants/
+    ├── drawingTools.constants.tsx   # ← .tsx because it contains <Icon /> nodes
+    └── index.ts
+```
+
+---
+
 ## TypeScript
 
 - `strict: true` is enabled (includes `noUnusedLocals`, `noUnusedParameters`).
-- Prefer `type` imports for type-only imports (`import type { Foo } from ...`).
+- Never use `import type` — always use regular imports: `import { Foo } from '...'`.
 - Avoid `any` — use `unknown` and narrow with type guards.
 - Use `satisfies` only for inline validation (not as a replacement for styled components).
 
@@ -210,11 +289,12 @@ VSCode settings: [`.vscode/settings.json`](../.vscode/settings.json)
 
 ## Package Version Policy
 
-All packages are kept at the latest stable version **within their current major version**. Major version upgrades (e.g., React 18 → 19, MUI 6 → 7, ESLint 8 → 10) are tracked but deferred until a dedicated migration task is planned, because they introduce breaking API changes requiring significant rewrites.
-
-Packages currently at latest within their major:
-- `react` / `react-dom` — `18.3.1` (latest 18.x; React 19 available)
-- `@mui/material` — `6.5.0` (latest 6.x; MUI 7 available)
-- `eslint` — `8.57.1` (latest 8.x; ESLint 10 uses flat config only)
-- `react-router-dom` — `6.30.x` (latest 6.x; v7 has new router model)
-- `vite` — `5.4.x` (latest 5.x; Vite 6/7 available)
+All packages are kept at the **latest stable version**. The current stack:
+- `react` / `react-dom` — `19.x`
+- `vite` — `7.x`
+- `react-leaflet` — `5.x`
+- `react-router-dom` — `7.x`
+- `@mui/material` — `6.x` (MUI 7 not yet stable)
+- `@tanstack/react-query` — `5.x`
+- `@typescript-eslint/*` — `8.x`
+- `eslint` — `8.x` (ESLint 9/10 requires flat config; `eslint-plugin-react-refresh@0.4.26` is pinned because v0.5 requires ESLint 9+)

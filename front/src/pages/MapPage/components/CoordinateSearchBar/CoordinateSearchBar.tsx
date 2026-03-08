@@ -1,8 +1,16 @@
+// React
 import { useCallback, useState } from 'react';
 
+// MUI Icons
+import { Clear as ClearIcon } from '@mui/icons-material';
+
+// Utils
 import { parseCoordinates } from '@/utils';
 
-import type { CoordinateSearchBarProps } from './interfaces';
+// Local Interfaces
+import { CoordinateSearchBarProps } from './interfaces';
+
+// Styles
 import {
   ClearButton,
   Container,
@@ -12,7 +20,6 @@ import {
   SearchInput,
   SearchPaper,
 } from './CoordinateSearchBar.style';
-import ClearIcon from '@mui/icons-material/Clear';
 
 export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
   const [inputValue, setInputValue] = useState('');

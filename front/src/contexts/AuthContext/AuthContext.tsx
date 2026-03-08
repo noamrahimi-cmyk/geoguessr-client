@@ -1,9 +1,16 @@
+// React
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
 
+// Constants
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '@/constants';
-import type { AuthContextValue, AuthState, LoginCredentials, User } from '@/interfaces';
 
+// Interfaces
+import { AuthContextValue, AuthState, LoginCredentials, User } from '@/interfaces';
+
+// Local Interfaces
+import { AuthProviderProps } from './interfaces';
+
+// Context
 import { AuthContext } from './auth.context';
 
 /**
@@ -34,10 +41,6 @@ const initialState: AuthState = {
   isAuthenticated: false,
   isLoading: true,
 };
-
-interface AuthProviderProps {
-  children: ReactNode;
-}
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [authState, setAuthState] = useState<AuthState>(initialState);

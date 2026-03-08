@@ -1,11 +1,9 @@
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import Paper from '@mui/material/Paper';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import SearchIcon from '@mui/icons-material/Search';
+// MUI
+import { Box, Button, IconButton, Paper, TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
+
+// MUI Icons
+import { Search as SearchIcon } from '@mui/icons-material';
 
 export const Container = styled(Box)({
   position: 'absolute',

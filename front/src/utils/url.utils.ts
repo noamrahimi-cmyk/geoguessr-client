@@ -1,5 +1,5 @@
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '@/constants';
-import type { DrawingTool, MapUrlState } from '@/interfaces';
+import { DrawingTool, MapUrlState } from '@/interfaces';
 
 const VALID_TOOLS: DrawingTool[] = ['none', 'radius', 'polygon'];
 

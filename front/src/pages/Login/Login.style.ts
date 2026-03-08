@@ -1,10 +1,9 @@
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
+// MUI
+import { Alert, Box, Button, Paper, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import MapIcon from '@mui/icons-material/Map';
+
+// MUI Icons
+import { Map as MapIcon } from '@mui/icons-material';
 
 export const Root = styled(Box)({
   minHeight: '100vh',

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { buildMapUrlParams, parseMapUrlState } from '@/utils';
-import type { DrawingTool, MapUrlState } from '@/interfaces';
+import { DrawingTool, MapUrlState } from '@/interfaces';
 
 interface UseMapUrlSyncReturn {
   mapState: MapUrlState;

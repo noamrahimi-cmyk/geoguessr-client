@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 
 import { AuthContext } from '@/contexts';
-import type { AuthContextValue } from '@/interfaces';
+import { AuthContextValue } from '@/interfaces';
 
 /**
  * Hook to access the authentication context.

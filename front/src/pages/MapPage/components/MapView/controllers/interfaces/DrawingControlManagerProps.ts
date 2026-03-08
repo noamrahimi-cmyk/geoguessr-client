@@ -1,4 +1,4 @@
-import type { DrawingTool } from '@/interfaces';
+import { DrawingTool } from '@/interfaces';
 
 export interface DrawingControlManagerProps {
   activeTool: DrawingTool;

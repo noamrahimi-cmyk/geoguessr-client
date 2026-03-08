@@ -1,4 +1,4 @@
-import type { Coordinates } from '@/interfaces';
+import { Coordinates } from '@/interfaces';
 
 export const DEFAULT_MAP_CENTER: Coordinates = {
   lat: 31.7683,

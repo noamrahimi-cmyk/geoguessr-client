@@ -1,6 +1,8 @@
+// React Leaflet
 import { useMapEvents } from 'react-leaflet';
 
-import type { MapEventHandlerProps } from './interfaces';
+// Local Interfaces
+import { MapEventHandlerProps } from './interfaces';
 
 /**
  * Headless controller component — renders nothing.

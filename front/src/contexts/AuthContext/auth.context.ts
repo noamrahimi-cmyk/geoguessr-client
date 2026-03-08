@@ -1,5 +1,5 @@
 import { createContext } from 'react';
 
-import type { AuthContextValue } from '@/interfaces';
+import { AuthContextValue } from '@/interfaces';
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

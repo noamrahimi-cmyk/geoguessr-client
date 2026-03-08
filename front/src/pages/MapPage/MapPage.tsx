@@ -1,15 +1,25 @@
+// React
 import { useCallback, useState } from 'react';
-import Tooltip from '@mui/material/Tooltip';
-import LogoutIcon from '@mui/icons-material/Logout';
 
+// MUI
+import { Tooltip } from '@mui/material';
+
+// MUI Icons
+import { Logout as LogoutIcon } from '@mui/icons-material';
+
+// Hooks
 import { useAuth } from '@/hooks';
-import type { Coordinates, DrawingTool } from '@/interfaces';
 
+// Interfaces
+import { Coordinates, DrawingTool } from '@/interfaces';
+
+// Local Constants
 import { ACTIVE_TOOL_LABELS } from './constants';
-import { CoordinateSearchBar } from './components/CoordinateSearchBar';
-import { DrawingToolbar } from './components/DrawingToolbar';
-import { MapView } from './components/MapView';
-import { useMapUrlSync } from './components/MapView/hooks';
+
+// Local Components
+import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
+
+// Styles
 import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UserMenuButton } from './MapPage.style';
 
 /**
