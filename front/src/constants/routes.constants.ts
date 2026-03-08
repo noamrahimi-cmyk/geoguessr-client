@@ -3,5 +3,3 @@ export const ROUTES = {
   LOGIN: '/login',
   MAP: '/map',
 } as const;
-
-export type RouteKey = keyof typeof ROUTES;

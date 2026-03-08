@@ -11,7 +11,7 @@ export const DEFAULT_MAP_ZOOM = 8;
 export const MIN_ZOOM = 2;
 export const MAX_ZOOM = 19;
 
-export const FLY_TO_ZOOM = 14;
+export const FLY_TO_ZOOM = 19;
 export const FLY_TO_DURATION = 1.5; // seconds
 
 /**

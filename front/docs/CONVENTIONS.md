@@ -51,7 +51,7 @@ export default MyComponent;
 
 This is enforced by the `no-restricted-syntax` ESLint rule.
 
-**Never use `export type` — always use regular exports.**
+**Never use `export type` in barrel re-exports — always use regular `export`.**
 
 ```ts
 // ✅ Correct
@@ -62,6 +62,23 @@ export type { Coordinates } from './map.interfaces';
 ```
 
 Note: `isolatedModules` is intentionally absent from `tsconfig.json` to allow regular `export {}` for type-only re-exports.
+
+**Exception — type alias declarations**: A `type` alias declaration *must* use the `type` keyword. This is unavoidable syntax, not a convention violation.
+
+```ts
+// ✅ Correct — type alias declaration must use `type`
+export type RouteKey = keyof typeof ROUTES;
+```
+
+**Type aliases cannot be re-exported through barrel files** with `export { X }`. They have no runtime value and would cause a `SyntaxError` in the browser. If a type alias is needed in another file, import it directly from its source:
+
+```ts
+// ✅ Correct — import type alias directly from source
+import { RouteKey } from '@/constants/routes.constants';
+
+// ❌ Will crash at runtime — type aliases cannot be barrel-re-exported as values
+// (Do not add `export { RouteKey }` to constants/index.ts)
+```
 
 ---
 
