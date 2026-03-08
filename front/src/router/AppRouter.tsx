@@ -1,7 +1,13 @@
+// React Router
 import { Navigate, Route, Routes } from 'react-router-dom';
 
+// Pages
 import { Login, MapPage } from '@/pages';
+
+// Components
 import { ProtectedRoute } from '@/components';
+
+// Constants
 import { ROUTES } from '@/constants';
 
 export const AppRouter = () => (

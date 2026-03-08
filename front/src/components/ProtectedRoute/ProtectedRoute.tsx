@@ -1,9 +1,14 @@
+// React Router
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 
-import { ROUTES } from '@/constants';
+// MUI
+import { Box, CircularProgress } from '@mui/material';
+
+// Hooks
 import { useAuth } from '@/hooks';
+
+// Constants
+import { ROUTES } from '@/constants';
 
 /**
  * Protects routes from unauthenticated access.

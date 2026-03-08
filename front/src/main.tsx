@@ -1,20 +1,33 @@
+// React
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+
+// React Router
 import { BrowserRouter } from 'react-router-dom';
+
+// TanStack
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { ThemeProvider } from '@mui/material/styles';
+
+// MUI
+import { ThemeProvider } from '@mui/material';
+
+// MUI CSS
 import CssBaseline from '@mui/material/CssBaseline';
 
-import { AuthProvider } from '@/contexts';
-import { theme } from '@/theme';
-import { App } from './App';
-
-// Leaflet CSS — must be imported before leaflet-draw CSS
+// Leaflet CSS
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw/dist/leaflet.draw.css';
-// Fix Leaflet default icon paths for Vite bundler
-import './leaflet.config';
+import './leaflet.config'; // Fix Leaflet default icon paths for Vite bundler
+
+// Contexts
+import { AuthProvider } from '@/contexts';
+
+// Theme
+import { theme } from '@/theme';
+
+// Local Pages
+import { App } from './App';
 
 const queryClient = new QueryClient({
   defaultOptions: {

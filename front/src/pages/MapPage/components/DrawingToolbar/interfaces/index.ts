@@ -1,2 +1,2 @@
-export type { DrawingToolbarProps } from './DrawingToolbarProps';
-export type { DrawingToolConfig } from './DrawingToolConfig';
+export { DrawingToolbarProps } from './DrawingToolbarProps';
+export { DrawingToolConfig } from './DrawingToolConfig';

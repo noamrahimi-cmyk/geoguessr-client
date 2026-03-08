@@ -37,7 +37,7 @@ module.exports = {
     '@typescript-eslint/no-empty-function': 'error',
     '@typescript-eslint/no-explicit-any': 'warn',
     '@typescript-eslint/no-non-null-assertion': 'warn',
-    // Enforce regular imports — no `import type { X }` allowed
+    // Enforce regular imports/exports — no `import type` or `export type` allowed
     '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'no-type-imports' }],
 
     /* Imports */

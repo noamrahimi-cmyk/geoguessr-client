@@ -1,6 +1,10 @@
+// React
 import { useContext } from 'react';
 
+// Contexts
 import { AuthContext } from '@/contexts';
+
+// Interfaces
 import { AuthContextValue } from '@/interfaces';
 
 /**

@@ -1,7 +1,13 @@
+// React
 import { useCallback } from 'react';
+
+// React Router
 import { useSearchParams } from 'react-router-dom';
 
+// Utils
 import { buildMapUrlParams, parseMapUrlState } from '@/utils';
+
+// Interfaces
 import { DrawingTool, MapUrlState } from '@/interfaces';
 
 interface UseMapUrlSyncReturn {

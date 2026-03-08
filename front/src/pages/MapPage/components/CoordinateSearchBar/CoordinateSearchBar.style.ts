@@ -1,6 +1,5 @@
 // MUI
-import { Box, Button, IconButton, Paper, TextField, Typography } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Box, Button, IconButton, Paper, TextField, Typography, styled } from '@mui/material';
 
 // MUI Icons
 import { Search as SearchIcon } from '@mui/icons-material';

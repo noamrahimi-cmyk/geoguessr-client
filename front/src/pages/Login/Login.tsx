@@ -1,14 +1,11 @@
 // React
 import { useState } from 'react';
 
-// Router
+// React Router
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // MUI
 import { TextField } from '@mui/material';
-
-// Constants
-import { ROUTES } from '@/constants';
 
 // Hooks
 import { useAuth } from '@/hooks';
@@ -16,7 +13,10 @@ import { useAuth } from '@/hooks';
 // Interfaces
 import { LoginCredentials } from '@/interfaces';
 
-// Styles
+// Constants
+import { ROUTES } from '@/constants';
+
+// Local Styles
 import {
   Card,
   DemoHint,

@@ -1,1 +1,1 @@
-export type { AuthProviderProps } from './AuthProviderProps';
+export { AuthProviderProps } from './AuthProviderProps';

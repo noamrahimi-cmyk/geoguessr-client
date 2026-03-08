@@ -1,3 +1,3 @@
-export type { MapEventHandlerProps } from './MapEventHandlerProps';
-export type { FlyToControllerProps } from './FlyToControllerProps';
-export type { DrawingControlManagerProps } from './DrawingControlManagerProps';
+export { MapEventHandlerProps } from './MapEventHandlerProps';
+export { FlyToControllerProps } from './FlyToControllerProps';
+export { DrawingControlManagerProps } from './DrawingControlManagerProps';

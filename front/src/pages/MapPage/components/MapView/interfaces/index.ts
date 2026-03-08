@@ -1,1 +1,1 @@
-export type { MapViewProps } from './MapViewProps';
+export { MapViewProps } from './MapViewProps';

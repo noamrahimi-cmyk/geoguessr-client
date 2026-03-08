@@ -1,7 +1,13 @@
+// React
 import { useEffect, useRef } from 'react';
+
+// Leaflet
 import L from 'leaflet';
+
+// Leaflet Draw
 import 'leaflet-draw';
 
+// Interfaces
 import { DrawingTool } from '@/interfaces';
 
 /**

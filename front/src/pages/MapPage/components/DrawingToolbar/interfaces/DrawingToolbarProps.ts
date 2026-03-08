@@ -1,3 +1,4 @@
+// Interfaces
 import { DrawingTool } from '@/interfaces';
 
 export interface DrawingToolbarProps {

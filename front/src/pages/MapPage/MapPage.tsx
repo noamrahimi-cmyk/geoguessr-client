@@ -10,16 +10,16 @@ import { Logout as LogoutIcon } from '@mui/icons-material';
 // Hooks
 import { useAuth } from '@/hooks';
 
+// Local Components
+import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
+
 // Interfaces
 import { Coordinates, DrawingTool } from '@/interfaces';
 
 // Local Constants
 import { ACTIVE_TOOL_LABELS } from './constants';
 
-// Local Components
-import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
-
-// Styles
+// Local Styles
 import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UserMenuButton } from './MapPage.style';
 
 /**

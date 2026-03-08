@@ -7,13 +7,13 @@ import { Tooltip } from '@mui/material';
 // Interfaces
 import { DrawingTool } from '@/interfaces';
 
-// Local Constants
-import { DRAWING_TOOLS } from './constants';
-
 // Local Interfaces
 import { DrawingToolbarProps } from './interfaces';
 
-// Styles
+// Local Constants
+import { DRAWING_TOOLS } from './constants';
+
+// Local Styles
 import { Container, ToolButton, ToolDivider, ToolPaper } from './DrawingToolbar.style';
 
 /**

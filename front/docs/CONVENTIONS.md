@@ -51,6 +51,18 @@ export default MyComponent;
 
 This is enforced by the `no-restricted-syntax` ESLint rule.
 
+**Never use `export type` — always use regular exports.**
+
+```ts
+// ✅ Correct
+export { Coordinates } from './map.interfaces';
+
+// ❌ Banned — use regular export
+export type { Coordinates } from './map.interfaces';
+```
+
+Note: `isolatedModules` is intentionally absent from `tsconfig.json` to allow regular `export {}` for type-only re-exports.
+
 ---
 
 ## Arrow Function Style
@@ -194,6 +206,7 @@ import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './c
 | `@typescript-eslint/no-unused-vars` | error | No dead variables |
 | `@typescript-eslint/no-empty-function` | error | No empty functions |
 | `@typescript-eslint/no-explicit-any` | warn | Avoid `any` |
+| `@typescript-eslint/consistent-type-imports: ['error', { prefer: 'no-type-imports' }]` | error | Ban `import type` |
 | `unused-imports/no-unused-imports` | error | Clean imports |
 | `react-hooks/rules-of-hooks` | error | Hooks rules |
 | `react-hooks/exhaustive-deps` | warn | Dependency arrays |
@@ -205,45 +218,104 @@ import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './c
 
 ## Import Organization
 
-Imports are organized into labeled sections with single-line comments. Order: external → internal → local.
+Imports are organized into labeled sections with single-line comments. The full ordering is:
 
-```ts
+### External imports (in this exact order)
+
+| Group comment | Package(s) |
+|---|---|
+| `// React` | `react`, `react-dom/client` |
+| `// React Router` | `react-router-dom` |
+| `// React Leaflet` | `react-leaflet` |
+| `// TanStack` | `@tanstack/react-query`, `@tanstack/react-query-devtools` |
+| `// MUI` | `@mui/material` (including `styled`, `ThemeProvider`, `createTheme`) |
+| `// MUI Icons` | `@mui/icons-material` |
+| `// MUI CSS` | `import CssBaseline from '@mui/material/CssBaseline'` (deep import exception) |
+| `// Leaflet` | `leaflet` |
+| `// Leaflet Draw` | `leaflet-draw` |
+| `// Leaflet CSS` | `leaflet/dist/leaflet.css`, `leaflet-draw/dist/leaflet.draw.css`, `./leaflet.config` |
+
+Only include groups that are actually used in the file.
+
+### Internal imports (in this exact order)
+
+Within each group, `@/` (global) imports come before `./` (local) imports.
+
+| Group comment | Example |
+|---|---|
+| `// Pages` | `import { Login } from '@/pages'` |
+| `// Router` | `import { AppRouter } from '@/router'` |
+| `// Contexts` / `// Local Contexts` | `import { AuthProvider } from '@/contexts'` |
+| `// Controllers` / `// Local Controllers` | `import { MapEventHandler } from './controllers'` |
+| `// Hooks` / `// Local Hooks` | `import { useAuth } from '@/hooks'` |
+| `// Utils` / `// Local Utils` | `import { parseCoordinates } from '@/utils'` |
+| `// Components` / `// Local Components` | `import { CoordinateSearchBar } from './components'` |
+| `// Interfaces` / `// Local Interfaces` | `import { Coordinates } from '@/interfaces'` |
+| `// Constants` / `// Local Constants` | `import { DEFAULT_MAP_ZOOM } from '@/constants'` |
+| `// Theme` | `import { theme } from '@/theme'` |
+| `// Styles` / `// Local Styles` | `import { Root } from './MapPage.style'` |
+
+### Example — full file
+
+```tsx
 // React
 import { useCallback, useState } from 'react';
 
-// Router
+// React Router
 import { useNavigate } from 'react-router-dom';
 
 // MUI
-import { Box, Tooltip } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Box, Tooltip, styled } from '@mui/material';
 
 // MUI Icons
 import { Logout as LogoutIcon } from '@mui/icons-material';
 
-// Constants
-import { ROUTES } from '@/constants';
-
 // Hooks
 import { useAuth } from '@/hooks';
 
+// Utils
+import { parseCoordinates } from '@/utils';
+
 // Interfaces
 import { DrawingTool } from '@/interfaces';
+
+// Constants
+import { ROUTES } from '@/constants';
+
+// Local Interfaces
+import { DrawingToolbarProps } from './interfaces';
 
 // Local Constants
 import { ACTIVE_TOOL_LABELS } from './constants';
 
 // Local Components
-import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
+import { CoordinateSearchBar, DrawingToolbar, MapView } from './components';
 
-// Local Interfaces
-import { DrawingToolbarProps } from './interfaces';
-
-// Styles
+// Local Styles
 import { Root, MapWrapper } from './MapPage.style';
 ```
 
-**MUI import rule**: always use unified barrel imports, never deep path imports.
+### MUI import rules
+
+**`styled`, `ThemeProvider`, `createTheme` come from `@mui/material` — not from `@mui/material/styles`.**
+
+```ts
+// ✅ Correct — merged into @mui/material
+import { Box, Paper, styled, ThemeProvider, createTheme } from '@mui/material';
+
+// ❌ Wrong — separate styles import
+import { styled } from '@mui/material/styles';
+```
+
+**`CssBaseline` is the only allowed deep import** — it lives under `// MUI CSS`:
+
+```ts
+// MUI CSS
+import CssBaseline from '@mui/material/CssBaseline';
+```
+
+All other MUI imports use the unified barrel:
+
 ```ts
 // ✅ Correct
 import { Button, Paper, Tooltip } from '@mui/material';
@@ -271,7 +343,8 @@ DrawingToolbar/
 ## TypeScript
 
 - `strict: true` is enabled (includes `noUnusedLocals`, `noUnusedParameters`).
-- Never use `import type` — always use regular imports: `import { Foo } from '...'`.
+- Never use `import type` — always use regular imports: `import { Foo } from '...'`. Enforced by `@typescript-eslint/consistent-type-imports: ['error', { prefer: 'no-type-imports' }]`.
+- Never use `export type` — always use regular exports: `export { Foo } from '...'`. Convention only (no ESLint enforcement), enabled by removing `isolatedModules` from `tsconfig.json`.
 - Avoid `any` — use `unknown` and narrow with type guards.
 - Use `satisfies` only for inline validation (not as a replacement for styled components).
 

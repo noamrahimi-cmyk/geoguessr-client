@@ -10,7 +10,7 @@ import { parseCoordinates } from '@/utils';
 // Local Interfaces
 import { CoordinateSearchBarProps } from './interfaces';
 
-// Styles
+// Local Styles
 import {
   ClearButton,
   Container,

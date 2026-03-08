@@ -1,6 +1,5 @@
 // MUI
-import { Alert, Box, Button, Paper, Typography } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Alert, Box, Button, Paper, Typography, styled } from '@mui/material';
 
 // MUI Icons
 import { Map as MapIcon } from '@mui/icons-material';

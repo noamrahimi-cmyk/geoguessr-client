@@ -1,1 +1,1 @@
-export type { CoordinateSearchBarProps } from './CoordinateSearchBarProps';
+export { CoordinateSearchBarProps } from './CoordinateSearchBarProps';

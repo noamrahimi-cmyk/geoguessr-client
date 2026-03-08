@@ -1,6 +1,5 @@
 // MUI
-import { Box, IconButton, Typography } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Box, IconButton, Typography, styled } from '@mui/material';
 
 export const Root = styled(Box)({
   width: '100vw',

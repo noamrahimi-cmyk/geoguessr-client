@@ -1,8 +1,8 @@
 // React
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-// Constants
-import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '@/constants';
+// Local Contexts
+import { AuthContext } from './auth.context';
 
 // Interfaces
 import { AuthContextValue, AuthState, LoginCredentials, User } from '@/interfaces';
@@ -10,8 +10,8 @@ import { AuthContextValue, AuthState, LoginCredentials, User } from '@/interface
 // Local Interfaces
 import { AuthProviderProps } from './interfaces';
 
-// Context
-import { AuthContext } from './auth.context';
+// Constants
+import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '@/constants';
 
 /**
  * Mock authentication — simulates an async login API call.

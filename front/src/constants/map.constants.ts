@@ -1,3 +1,4 @@
+// Interfaces
 import { Coordinates } from '@/interfaces';
 
 export const DEFAULT_MAP_CENTER: Coordinates = {

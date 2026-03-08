@@ -4,11 +4,11 @@ import { useEffect } from 'react';
 // React Leaflet
 import { useMap } from 'react-leaflet';
 
-// Constants
-import { FLY_TO_DURATION, FLY_TO_ZOOM } from '@/constants';
-
 // Local Interfaces
 import { FlyToControllerProps } from './interfaces';
+
+// Constants
+import { FLY_TO_DURATION, FLY_TO_ZOOM } from '@/constants';
 
 /**
  * Headless controller component — renders nothing.

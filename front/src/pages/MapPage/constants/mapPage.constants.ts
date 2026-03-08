@@ -1,3 +1,4 @@
+// Interfaces
 import { DrawingTool } from '@/interfaces';
 
 export const ACTIVE_TOOL_LABELS: Record<Exclude<DrawingTool, 'none'>, string> = {

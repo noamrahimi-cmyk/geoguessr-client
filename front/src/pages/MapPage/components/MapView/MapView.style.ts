@@ -1,6 +1,5 @@
 // MUI
-import { Box } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Box, styled } from '@mui/material';
 
 export const MapContainerBox = styled(Box)({
   width: '100%',

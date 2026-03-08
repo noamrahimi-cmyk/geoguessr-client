@@ -4,22 +4,22 @@ import { useCallback } from 'react';
 // React Leaflet
 import { MapContainer, TileLayer } from 'react-leaflet';
 
-// Constants
-import { MAX_ZOOM, MIN_ZOOM, SATELLITE_TILE_ATTRIBUTION, SATELLITE_TILE_URL } from '@/constants';
-
-// Interfaces
-import { DrawingTool } from '@/interfaces';
-
 // Local Controllers
 import { DrawingControlManager, FlyToController, MapEventHandler } from './controllers';
 
 // Local Hooks
 import { useMapUrlSync } from './hooks';
 
+// Interfaces
+import { DrawingTool } from '@/interfaces';
+
 // Local Interfaces
 import { MapViewProps } from './interfaces';
 
-// Styles
+// Constants
+import { MAX_ZOOM, MIN_ZOOM, SATELLITE_TILE_ATTRIBUTION, SATELLITE_TILE_URL } from '@/constants';
+
+// Local Styles
 import { MapContainerBox } from './MapView.style';
 
 /**

@@ -14,4 +14,4 @@ export {
 } from './map.constants';
 
 export { ROUTES } from './routes.constants';
-export type { RouteKey } from './routes.constants';
+export { RouteKey } from './routes.constants';
