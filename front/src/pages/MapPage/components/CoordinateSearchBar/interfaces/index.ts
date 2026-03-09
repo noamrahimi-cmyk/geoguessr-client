@@ -1,0 +1,1 @@
+export { CoordinateSearchBarProps } from './CoordinateSearchBarProps';
