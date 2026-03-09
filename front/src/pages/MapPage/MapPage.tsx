@@ -30,10 +30,10 @@ import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UserMenuButton } from
 export const MapPage = () => {
   const { logout } = useAuth();
   const { mapState, setActiveTool } = useMapUrlSync();
-  const [flyToTarget, setFlyToTarget] = useState<Coordinates | null>(null);
+  const [searchTarget, setSearchTarget] = useState<Coordinates | null>(null);
 
   const handleSearch = useCallback((coordinates: Coordinates) => {
-    setFlyToTarget(coordinates);
+    setSearchTarget(coordinates);
   }, []);
 
   const handleToolChange = useCallback(
@@ -50,7 +50,7 @@ export const MapPage = () => {
   return (
     <Root>
       <MapWrapper>
-        <MapView flyToTarget={flyToTarget} />
+        <MapView searchTarget={searchTarget} />
       </MapWrapper>
 
       <CoordinateSearchBar onSearch={handleSearch} />

@@ -4,24 +4,20 @@ import { Coordinates } from '@/interfaces';
 // Utils
 import { isValidLatitude, isValidLongitude } from './coordinate.utils';
 
-/**
- * Regex for a single DMS component (degrees, minutes, seconds, hemisphere).
- * Matches patterns like: 31°15'10.7"N
- *
- * Groups:
- *   1 — degrees (integer)
- *   2 — minutes (integer)
- *   3 — seconds (decimal, optional fractional part)
- *   4 — hemisphere letter (N/S or E/W)
- */
-const DMS_COMPONENT =
-  String.raw`(\d{1,3})[°º]\s*(\d{1,2})['\u2019]\s*(\d{1,2}(?:\.\d+)?)["\u201D]?\s*([NSEWnsew])`;
+/** Shared pattern for degrees, minutes, seconds (without hemisphere). */
+const DMS_NUMBERS = String.raw`(\d{1,3})[°º]\s*(\d{1,2})['\u2019]\s*(\d{1,2}(?:\.\d+)?)["\u201D]?\s*`;
 
 /**
- * Full DMS regex: latitude component followed by optional whitespace/comma, then longitude component.
+ * Full DMS regex: latitude component (N/S) then longitude component (E/W).
+ * The hemispheres are in separate capture groups with their own character classes,
+ * so that "E before N" input is correctly rejected.
+ *
+ * Groups: [latDeg, latMin, latSec, latHemi(NS), lngDeg, lngMin, lngSec, lngHemi(EW)]
  * Example match: 31°15'10.7"N 34°47'29.3"E
  */
-const DMS_REGEX = new RegExp(`^${DMS_COMPONENT}[,\\s]+${DMS_COMPONENT}$`);
+const DMS_REGEX = new RegExp(
+  `^${DMS_NUMBERS}([NSns])[,\\s]+${DMS_NUMBERS}([EWew])$`,
+);
 
 /**
  * Converts a single DMS component to decimal degrees.

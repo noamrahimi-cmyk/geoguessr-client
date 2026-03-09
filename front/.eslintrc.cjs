@@ -24,6 +24,15 @@ module.exports = {
       version: 'detect',
     },
   },
+  overrides: [
+    {
+      // Non-null assertions are idiomatic in test files after expect().not.toBeNull() guards
+      files: ['src/**/__tests__/**/*.ts', 'src/**/__tests__/**/*.tsx'],
+      rules: {
+        '@typescript-eslint/no-non-null-assertion': 'off',
+      },
+    },
+  ],
   rules: {
     /* React */
     'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],

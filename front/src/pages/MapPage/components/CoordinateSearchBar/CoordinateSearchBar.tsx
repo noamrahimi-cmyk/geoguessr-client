@@ -34,7 +34,9 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
     const coordinates = parseCoordinates(trimmed);
     if (!coordinates) {
-      setError('Invalid format. Try: "31.25, 34.79" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"');
+      setError(
+        'Invalid format. Try: "31.25, 34.79" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
+      );
       return;
     }
 
@@ -46,8 +48,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
     (event: React.KeyboardEvent) => {
       if (event.key === 'Enter') handleSearch();
       if (event.key === 'Escape') {
-        setInputValue('');
-        setError(null);
+        handleClear();
       }
     },
     [handleSearch],

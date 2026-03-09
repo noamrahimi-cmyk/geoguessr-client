@@ -2,5 +2,5 @@
 import { Coordinates } from '@/interfaces';
 
 export interface MapViewProps {
-  flyToTarget: Coordinates | null;
+  searchTarget: Coordinates | null;
 }

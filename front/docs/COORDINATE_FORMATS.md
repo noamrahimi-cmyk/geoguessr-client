@@ -53,9 +53,12 @@ A projected coordinate system that divides the world into 60 north-south zones.
 
 **Format:** `<zone number><zone letter> <easting> <northing>`
 
+An optional space between the zone number and letter is also accepted: `36 N 500000 3477000`.
+
 **Example:**
 ```
 36N 668000 3450000
+36 N 668000 3450000
 ```
 
 | Field | Description |
@@ -67,6 +70,23 @@ A projected coordinate system that divides the world into 60 north-south zones.
 
 Zone letters C–M = southern hemisphere; N–X = northern hemisphere.
 
+Coordinates outside the valid UTM latitude range (−80° to 84°) are not supported.
+
+---
+
+## Coordinate Formatting (Display)
+
+In addition to parsing (input → Geo), the system also supports formatting (Geo → display string).
+These functions are used by the search result marker popup.
+
+| Function | Output example |
+|---|---|
+| `formatCoordinates(coords, precision?)` | `31.252973, 34.791462` |
+| `formatDmsCoordinates(coords)` | `31°15'10.7"N 34°47'29.26"E` |
+| `formatUtmCoordinates(coords)` | `36R 668890 3451234` |
+
+`formatUtmCoordinates` returns `null` for latitudes outside the UTM valid range.
+
 ---
 
 ## Internal Architecture
@@ -74,13 +94,21 @@ Zone letters C–M = southern hemisphere; N–X = northern hemisphere.
 ```
 CoordinateSearchBar
     │
-    └── parseCoordinates(input)          ← coordinate.parser.utils.ts
+    └── parseCoordinates(input)               ← coordinate.parser.utils.ts
+            │                                   (Strategy pattern coordinator)
+            ├── parseGeoCoordinates()          ← coordinate.utils.ts
+            ├── parseDmsCoordinates()          ← coordinate.dms.utils.ts
+            └── parseUtmCoordinates()          ← coordinate.utm.utils.ts
+                    │                            (uses proj4 for WGS84 ↔ UTM)
+                    └── proj4(utmProj, WGS84, [easting, northing])
+
+SearchMarker (popup)
+    │
+    ├── formatCoordinates()                    ← coordinate.utils.ts
+    ├── formatDmsCoordinates()                 ← coordinate.format.utils.ts
+    └── formatUtmCoordinates()                 ← coordinate.format.utils.ts
             │
-            ├── parseGeoCoordinates()    ← coordinate.utils.ts
-            ├── parseDmsCoordinates()    ← coordinate.dms.utils.ts
-            └── parseUtmCoordinates()    ← coordinate.utm.utils.ts
-                    │
-                    └── utmToLatLng()    (internal — Bowring inverse, WGS84)
+            └── proj4(WGS84, utmProj, [lng, lat])
 ```
 
 `parseCoordinates` is the **public entry point** exported from `@/utils`. It implements the
@@ -97,15 +125,35 @@ interface), so nothing else in the system needs to know which format was used.
 - Each parser returns `null` for any input that does not match its format — invalid formats simply
   fall through to the next parser.
 
+### proj4 Usage
+
+`proj4` handles all UTM ↔ WGS84 projection math (both directions).
+Projection string format: `+proj=utm +zone=<N> [+south] +datum=WGS84 +units=m +no_defs`
+
+proj4 coordinate order for geographic projections is `[x, y]` = `[longitude, latitude]`.
+
+---
+
+## Search Marker
+
+When the user searches for any valid coordinate, the map:
+1. **Flies** smoothly to the location (`FlyToController`)
+2. **Places a marker** at the exact location (`SearchMarker`)
+3. **Clicking the marker** opens a popup showing the coordinates in all three formats,
+   each with a copy-to-clipboard button
+
+A new search replaces the previous marker. The marker is stored in `MapPage` component state
+(`searchTarget: Coordinates | null`) and is not persisted to the URL.
+
 ---
 
 ## How to Add a New Format
 
 1. **Create** `src/utils/coordinate.<format>.utils.ts`.
    Export a single function: `parse<Format>Coordinates(input: string): Coordinates | null`.
-   - Return `null` for any input that is not your format (don't throw).
+   - Return `null` for any input that is not your format (never throw).
    - Use `isValidLatitude` / `isValidLongitude` from `coordinate.utils.ts` for range validation.
-   - Add comments for any non-obvious math or regex.
+   - Add a JSDoc comment with accepted format examples.
 
 2. **Register** the parser in `src/utils/coordinate.parser.utils.ts`:
    ```ts
@@ -124,7 +172,29 @@ interface), so nothing else in the system needs to know which format was used.
    export { parseMyFormatCoordinates } from './coordinate.myformat.utils';
    ```
 
-4. **Update the search bar** placeholder/error message in `CoordinateSearchBar.tsx`
+4. **(Optional) Create a formatter** in `coordinate.format.utils.ts`:
+   Export `formatMyFormatCoordinates(coords: Coordinates): string | null`.
+   Add it to `SearchMarker.tsx` to display the format in the copy popup.
+
+5. **Update the search bar** placeholder/error message in `CoordinateSearchBar.tsx`
    to mention the new format.
 
-5. **Document** the new format in this file.
+6. **Write tests** in `src/utils/__tests__/coordinate.<format>.utils.test.ts`.
+
+7. **Document** the new format in this file.
+
+---
+
+## Tests
+
+Unit tests for all coordinate utilities live in `src/utils/__tests__/`.
+
+| Test file | Covers |
+|---|---|
+| `coordinate.utils.test.ts` | `parseGeoCoordinates`, validators, `formatCoordinates` |
+| `coordinate.dms.utils.test.ts` | `parseDmsCoordinates` — all hemispheres, edge cases |
+| `coordinate.utm.utils.test.ts` | `parseUtmCoordinates`, `getUtmZoneLetter`, `getUtmZoneNumber` |
+| `coordinate.parser.utils.test.ts` | `parseCoordinates` — auto-detection, fallthrough |
+| `coordinate.format.utils.test.ts` | `formatDmsCoordinates`, `formatUtmCoordinates` — round-trips |
+
+Run with: `npm test`

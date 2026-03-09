@@ -5,7 +5,12 @@ import { useCallback } from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
 
 // Local Controllers
-import { DrawingControlManager, FlyToController, MapEventHandler } from './controllers';
+import {
+  DrawingControlManager,
+  FlyToController,
+  MapEventHandler,
+  SearchMarker,
+} from './controllers';
 
 // Local Hooks
 import { useMapUrlSync } from './hooks';
@@ -25,9 +30,9 @@ import { MapContainerBox } from './MapView.style';
 /**
  * Core map component.
  * Renders a full-screen Leaflet map with satellite tiles, URL state sync,
- * coordinate fly-to, and drawing tool integration.
+ * coordinate fly-to, search marker, and drawing tool integration.
  */
-export const MapView = ({ flyToTarget }: MapViewProps) => {
+export const MapView = ({ searchTarget }: MapViewProps) => {
   const { mapState, updatePosition, setActiveTool } = useMapUrlSync();
 
   const handleDrawComplete = useCallback(
@@ -56,8 +61,11 @@ export const MapView = ({ flyToTarget }: MapViewProps) => {
 
         {/* Headless controllers — must be inside MapContainer */}
         <MapEventHandler onPositionChange={updatePosition} />
-        <FlyToController target={flyToTarget} />
+        <FlyToController target={searchTarget} />
         <DrawingControlManager activeTool={mapState.tool} onDrawComplete={handleDrawComplete} />
+
+        {/* Search result marker — replaced on each new search */}
+        <SearchMarker target={searchTarget} />
       </MapContainer>
     </MapContainerBox>
   );
