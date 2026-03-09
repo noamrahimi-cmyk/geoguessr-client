@@ -34,7 +34,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
     const coordinates = parseCoordinates(trimmed);
     if (!coordinates) {
-      setError('Invalid format. Use: "lat, lng" (e.g. 32.0853, 34.7818)');
+      setError('Invalid format. Try: "31.25, 34.79" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"');
       return;
     }
 
@@ -70,7 +70,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
         <SearchInput
           variant="outlined"
-          placeholder="Search coordinates… (e.g. 32.0853, 34.7818)"
+          placeholder="Geo, DMS or UTM… (e.g. 31.25, 34.79)"
           value={inputValue}
           onChange={handleChange}
           onKeyDown={handleKeyDown}

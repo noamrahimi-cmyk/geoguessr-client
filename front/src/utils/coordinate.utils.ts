@@ -2,7 +2,7 @@
 import { Coordinates } from '@/interfaces';
 
 /**
- * Parses a coordinate string into a Coordinates object.
+ * Parses a decimal Geo coordinate string into a Coordinates object.
  *
  * Accepted formats:
  *   - "32.0853, 34.7818"
@@ -12,7 +12,7 @@ import { Coordinates } from '@/interfaces';
  *
  * @returns Coordinates if valid, null otherwise.
  */
-export const parseCoordinates = (input: string): Coordinates | null => {
+export const parseGeoCoordinates = (input: string): Coordinates | null => {
   const trimmed = input.trim();
 
   // Match two decimal numbers separated by comma, semicolon, or whitespace
