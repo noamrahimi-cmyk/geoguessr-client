@@ -1,25 +1,11 @@
-// Leaflet
-import proj4 from 'proj4';
+// Utm Library
+import { fromLatLon } from 'utm';
 
 // Interfaces
 import { Coordinates } from '@/interfaces';
 
-// Utils
-import { getUtmZoneLetter, getUtmZoneNumber } from './coordinate.utm.utils';
-
-// EPSG:4326 — standard WGS84 geographic (lon/lat) projection used by proj4
-const WGS84 = 'EPSG:4326';
-
-/**
- * Returns the proj4 UTM projection string for a given zone.
- * Shared between parsing and formatting — duplicated here to avoid
- * importing the full parser in format-only contexts.
- */
-const getUtmProjection = (zone: number, isNorthern: boolean): string =>
-  `+proj=utm +zone=${zone}${isNorthern ? '' : ' +south'} +datum=WGS84 +units=m +no_defs`;
-
 // ---------------------------------------------------------------------------
-// DMS formatting helpers
+// DMS formatting
 // ---------------------------------------------------------------------------
 
 /**
@@ -48,8 +34,6 @@ const decimalToDmsComponent = (
  * Formats a Coordinates object as a DMS string.
  *
  * Example output: `31°15'10.7"N 34°47'29.26"E`
- *
- * @param coords — decimal lat/lng
  */
 export const formatDmsCoordinates = (coords: Coordinates): string => {
   const lat = decimalToDmsComponent(coords.lat, 'N', 'S');
@@ -66,27 +50,13 @@ export const formatDmsCoordinates = (coords: Coordinates): string => {
  *
  * Example output: `36N 668890 3451234`
  *
- * Uses proj4 for the WGS84 → UTM conversion.
+ * Uses the `utm` library for the WGS84 → UTM conversion.
  * Returns null for coordinates outside the valid UTM latitude range (-80° to 84°).
- *
- * @param coords — decimal lat/lng
  */
 export const formatUtmCoordinates = (coords: Coordinates): string | null => {
-  const zoneLetter = getUtmZoneLetter(coords.lat);
-  if (!zoneLetter) return null;
-
-  const zoneNumber = getUtmZoneNumber(coords.lng);
-  const isNorthern = coords.lat >= 0;
-
   try {
-    // proj4 input/output order for geographic projections: [x=lng, y=lat]
-    const [easting, northing] = proj4(
-      WGS84,
-      getUtmProjection(zoneNumber, isNorthern),
-      [coords.lng, coords.lat],
-    );
-
-    return `${zoneNumber}${zoneLetter} ${Math.round(easting)} ${Math.round(northing)}`;
+    const { easting, northing, zoneNum, zoneLetter } = fromLatLon(coords.lat, coords.lng);
+    return `${zoneNum}${zoneLetter} ${Math.round(easting)} ${Math.round(northing)}`;
   } catch {
     return null;
   }

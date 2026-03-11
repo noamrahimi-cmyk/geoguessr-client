@@ -32,9 +32,9 @@ export const MapPage = () => {
   const { mapState, setActiveTool } = useMapUrlSync();
   const [searchTarget, setSearchTarget] = useState<Coordinates | null>(null);
 
-  const handleSearch = useCallback((coordinates: Coordinates) => {
+  const handleSearch = (coordinates: Coordinates) => {
     setSearchTarget(coordinates);
-  }, []);
+  };
 
   const handleToolChange = useCallback(
     (tool: DrawingTool) => {
