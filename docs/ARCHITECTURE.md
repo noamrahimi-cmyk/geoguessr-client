@@ -48,7 +48,29 @@ This pattern keeps `MapView.tsx` declarative and free of direct Leaflet imperati
 
 ---
 
-### 3. Style Isolation (`ComponentName.style.ts`)
+### 3. Type Isolation (`ComponentName.type.ts`)
+
+Types and interfaces are **never declared inside `.tsx` or `.ts` implementation files**. They are always exported from dedicated `.type.ts` or `.interfaces.ts` files.
+
+- If a type belongs to a single component/hook/util, place it in a co-located `<name>.type.ts` file.
+- If a type is shared across multiple components, place it in `src/types/`.
+
+**Example:**
+```
+UploadModal/
+  UploadModal.tsx
+  UploadModal.type.ts          ← Zone, ImageType
+hooks/
+  useImageUpload.ts
+  useImageUpload.type.ts       ← UploadStatus, UseImageUploadReturn
+utils/
+  coordinate.parser.utils.ts
+  coordinate.parser.type.ts    ← CoordinateParser
+```
+
+---
+
+### 4. Style Isolation (`ComponentName.style.ts`)
 
 All MUI `sx={{}}` style objects are extracted into co-located `.style.ts` files.
 

@@ -11,7 +11,15 @@ import { Logout as LogoutIcon } from '@mui/icons-material';
 import { useAuth } from '@/hooks';
 
 // Local Components
-import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './components';
+import {
+  CoordinateSearchBar,
+  DrawingToolbar,
+  MapView,
+  UploadButton,
+  UploadModal,
+  useMapUrlSync,
+  useUploadModalUrlSync,
+} from './components';
 
 // Interfaces
 import { Coordinates, DrawingTool } from '@/interfaces';
@@ -25,11 +33,12 @@ import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UserMenuButton } from
 /**
  * Main map page.
  * Orchestrates the full-screen map, overlay controls, and global page state.
- * Map position, zoom, and active tool are all synced with the URL.
+ * Map position, zoom, active tool, and upload modal state are all synced with the URL.
  */
 export const MapPage = () => {
   const { logout } = useAuth();
   const { mapState, setActiveTool } = useMapUrlSync();
+  const { openModal } = useUploadModalUrlSync();
   const [searchTarget, setSearchTarget] = useState<Coordinates | null>(null);
 
   const handleSearch = useCallback((coordinates: Coordinates) => {
@@ -57,6 +66,8 @@ export const MapPage = () => {
 
       <DrawingToolbar activeTool={mapState.tool} onToolChange={handleToolChange} />
 
+      <UploadButton onClick={openModal} />
+
       <Tooltip title="Sign out" placement="left">
         <UserMenuButton onClick={logout} aria-label="sign out">
           <LogoutIcon fontSize="small" />
@@ -70,6 +81,8 @@ export const MapPage = () => {
           </ActiveToolText>
         </ActiveToolChip>
       )}
+
+      <UploadModal />
     </Root>
   );
 };

@@ -10,7 +10,9 @@
       "Bash(npm outdated)",
       "Bash(npm run lint:fix)",
       "Bash(\"c:/Users/Noam Rahimi/Desktop/GG:*)",
-      "Bash(node --version)"
+      "Bash(node --version)",
+      "Bash(npm install:*)",
+      "Bash(npm uninstall:*)"
     ]
   }
 }

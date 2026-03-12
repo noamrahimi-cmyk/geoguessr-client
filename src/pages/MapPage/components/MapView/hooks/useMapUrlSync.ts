@@ -8,13 +8,10 @@ import { useSearchParams } from 'react-router-dom';
 import { buildMapUrlParams, parseMapUrlState } from '@/utils';
 
 // Interfaces
-import { DrawingTool, MapUrlState } from '@/interfaces';
+import { DrawingTool } from '@/interfaces';
 
-interface UseMapUrlSyncReturn {
-  mapState: MapUrlState;
-  updatePosition: (lat: number, lng: number, zoom: number) => void;
-  setActiveTool: (tool: DrawingTool) => void;
-}
+// Types
+import { UseMapUrlSyncReturn } from './useMapUrlSync.type';
 
 /**
  * Syncs map state (position, zoom, active tool) with URL search params.
