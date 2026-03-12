@@ -6,7 +6,7 @@ import { Tooltip } from '@mui/material';
 
 // MUI Icons
 import { Logout as LogoutIcon } from '@mui/icons-material';
-import { AddPhotoAlternate as PhotoIcon } from '@mui/icons-material';
+import { AddPhotoAlternate as PhotoIcon, FolderOpen as FolderOpenIcon } from '@mui/icons-material';
 
 
 // Hooks
@@ -14,10 +14,12 @@ import { useAuth } from '@/hooks';
 
 // Local Components
 import {
+  BrowseFilesModal,
   CoordinateSearchBar,
   DrawingToolbar,
   MapView,
   UploadModal,
+  useBrowseFilesUrlSync,
   useMapUrlSync,
   useUploadModalUrlSync,
 } from './components';
@@ -29,7 +31,16 @@ import { Coordinates, DrawingTool } from '@/interfaces';
 import { ACTIVE_TOOL_LABELS } from './constants';
 
 // Local Styles
-import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UploadButtonRoot, UserMenuButton } from './MapPage.style';
+import {
+  ActiveToolChip,
+  ActiveToolText,
+  BrowseButtonRoot,
+  MapWrapper,
+  Root,
+  TopRightButtons,
+  UploadButtonRoot,
+  UserMenuButton,
+} from './MapPage.style';
 
 /**
  * Main map page.
@@ -40,7 +51,9 @@ export const MapPage = () => {
   const { logout } = useAuth();
   const { mapState, setActiveTool } = useMapUrlSync();
   const { openModal } = useUploadModalUrlSync();
+  const { openModal: openBrowseModal } = useBrowseFilesUrlSync();
   const [searchTarget, setSearchTarget] = useState<Coordinates | null>(null);
+  const [pendingBrowseFile, setPendingBrowseFile] = useState<File | null>(null);
 
   const handleSearch = useCallback((coordinates: Coordinates) => {
     setSearchTarget(coordinates);
@@ -67,9 +80,14 @@ export const MapPage = () => {
 
       <DrawingToolbar activeTool={mapState.tool} onToolChange={handleToolChange} />
 
-      <UploadButtonRoot onClick={openModal} startIcon={<PhotoIcon />} aria-label="upload file">
+      <TopRightButtons>
+        <BrowseButtonRoot onClick={openBrowseModal} startIcon={<FolderOpenIcon />} aria-label="browse files">
+          Browse Files
+        </BrowseButtonRoot>
+        <UploadButtonRoot onClick={openModal} startIcon={<PhotoIcon />} aria-label="upload file">
           Upload File
         </UploadButtonRoot>
+      </TopRightButtons>
 
       <Tooltip title="Sign out" placement="left">
         <UserMenuButton onClick={logout} aria-label="sign out">
@@ -85,7 +103,17 @@ export const MapPage = () => {
         </ActiveToolChip>
       )}
 
-      <UploadModal />
+      <BrowseFilesModal
+        onFileSelect={(file) => {
+          setPendingBrowseFile(file);
+          openModal();
+        }}
+      />
+
+      <UploadModal
+        initialFile={pendingBrowseFile}
+        onInitialFileConsumed={() => setPendingBrowseFile(null)}
+      />
     </Root>
   );
 };
