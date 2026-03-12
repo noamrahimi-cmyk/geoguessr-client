@@ -6,6 +6,8 @@ import { Tooltip } from '@mui/material';
 
 // MUI Icons
 import { Logout as LogoutIcon } from '@mui/icons-material';
+import { AddPhotoAlternate as PhotoIcon } from '@mui/icons-material';
+
 
 // Hooks
 import { useAuth } from '@/hooks';
@@ -15,7 +17,6 @@ import {
   CoordinateSearchBar,
   DrawingToolbar,
   MapView,
-  UploadButton,
   UploadModal,
   useMapUrlSync,
   useUploadModalUrlSync,
@@ -28,7 +29,7 @@ import { Coordinates, DrawingTool } from '@/interfaces';
 import { ACTIVE_TOOL_LABELS } from './constants';
 
 // Local Styles
-import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UserMenuButton } from './MapPage.style';
+import { ActiveToolChip, ActiveToolText, MapWrapper, Root, UploadButtonRoot, UserMenuButton } from './MapPage.style';
 
 /**
  * Main map page.
@@ -66,7 +67,9 @@ export const MapPage = () => {
 
       <DrawingToolbar activeTool={mapState.tool} onToolChange={handleToolChange} />
 
-      <UploadButton onClick={openModal} />
+      <UploadButtonRoot onClick={openModal} startIcon={<PhotoIcon />} aria-label="upload file">
+          Upload File
+        </UploadButtonRoot>
 
       <Tooltip title="Sign out" placement="left">
         <UserMenuButton onClick={logout} aria-label="sign out">
