@@ -1,17 +1,10 @@
-// Interfaces
-import { Coordinates } from '@/interfaces';
-
 // Utils
 import { parseGeoCoordinates } from './coordinate.utils';
 import { parseDmsCoordinates } from './coordinate.dms.utils';
 import { parseUtmCoordinates } from './coordinate.utm.utils';
 
-/**
- * A coordinate parser strategy: accepts a raw input string and returns
- * a Coordinates object (decimal lat/lng) if the string matches its format,
- * or null if the format is not recognised or the input is invalid.
- */
-type CoordinateParser = (input: string) => Coordinates | null;
+// Types
+import { CoordinateParser } from './coordinate.parser.type';
 
 /**
  * Ordered list of format-specific parsers.

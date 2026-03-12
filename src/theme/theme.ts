@@ -1,6 +1,43 @@
 // MUI
 import { createTheme } from '@mui/material';
 
+export const darkTheme = createTheme({
+  palette: {
+    mode: 'dark',
+    primary: {
+      main: '#42A5F5',
+      light: '#90CAF9',
+      dark: '#1565C0',
+      contrastText: '#FFFFFF',
+    },
+    secondary: {
+      main: '#78909C',
+      light: '#90A4AE',
+      dark: '#546E7A',
+    },
+    background: {
+      default: '#050505',
+      paper: '#0D0D0D',
+    },
+    error: {
+      main: '#EF5350',
+    },
+  },
+  typography: {
+    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    button: { fontWeight: 500 },
+  },
+  shape: { borderRadius: 8 },
+  components: {
+    MuiButton: {
+      styleOverrides: { root: { textTransform: 'none', fontWeight: 500 } },
+    },
+    MuiPaper: {
+      styleOverrides: { root: { backgroundImage: 'none' } },
+    },
+  },
+});
+
 export const theme = createTheme({
   palette: {
     mode: 'light',

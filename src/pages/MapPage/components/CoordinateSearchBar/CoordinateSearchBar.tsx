@@ -46,7 +46,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
-      if (event.key === 'Enter') handleSearch();
+      event.key === 'Enter' && handleSearch();
       if (event.key === 'Escape') {
         handleClear();
       }
@@ -61,7 +61,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
-    if (error) setError(null);
+    error && setError(null);
   };
 
   return (

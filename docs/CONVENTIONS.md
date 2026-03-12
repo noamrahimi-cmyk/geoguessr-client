@@ -82,6 +82,44 @@ import { RouteKey } from '@/constants/routes.constants';
 
 ---
 
+## Conditional Side Effects
+
+**Use `&&` instead of `if` for single-statement side effects.**
+
+```ts
+// ✅ Correct
+error && setError(null);
+event.key === 'Enter' && handleSearch();
+
+// ❌ Wrong
+if (error) setError(null);
+if (event.key === 'Enter') handleSearch();
+```
+
+**Exception — guard clauses** (`return`, `throw`) always use `if`:
+
+```ts
+// ✅ Correct — guard clause keeps if
+if (!map) return;
+if (!match) throw new Error('...');
+```
+
+---
+
+## Array Existence Checks
+
+**Use `array.length` to check if an array has items, not `array[0]`.**
+
+```ts
+// ✅ Correct
+items.length && process(items[0]);
+
+// ❌ Wrong — index access as a boolean
+items[0] && process(items[0]);
+```
+
+---
+
 ## Arrow Function Style
 
 **Use expression bodies when the function body is only a return statement.**

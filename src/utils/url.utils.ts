@@ -32,10 +32,10 @@ export const buildMapUrlParams = (
 ): URLSearchParams => {
   const params = new URLSearchParams(existing);
 
-  if (updates.lat !== undefined) params.set('lat', updates.lat.toFixed(6));
-  if (updates.lng !== undefined) params.set('lng', updates.lng.toFixed(6));
-  if (updates.zoom !== undefined) params.set('zoom', updates.zoom.toString());
-  if (updates.tool !== undefined) params.set('tool', updates.tool);
+  updates.lat !== undefined && params.set('lat', updates.lat.toFixed(6));
+  updates.lng !== undefined && params.set('lng', updates.lng.toFixed(6));
+  updates.zoom !== undefined && params.set('zoom', updates.zoom.toString());
+  updates.tool !== undefined && params.set('tool', updates.tool);
 
   return params;
 };
