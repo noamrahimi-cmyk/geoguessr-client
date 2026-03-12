@@ -1,3 +1,4 @@
+export { BrowseFilesModal, useBrowseFilesUrlSync } from './BrowseFilesModal';
 export { CoordinateSearchBar } from './CoordinateSearchBar';
 export { DrawingToolbar } from './DrawingToolbar';
 export { MapView } from './MapView';

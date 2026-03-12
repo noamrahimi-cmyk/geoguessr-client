@@ -1,5 +1,5 @@
 // React
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 
 // MUI
 import {
@@ -41,10 +41,22 @@ import { useUploadModalUrlSync } from './hooks/useUploadModalUrlSync';
 // Types
 import { ImageType, Zone } from './UploadModal.type';
 
-export const UploadModal = () => {
+interface UploadModalProps {
+  initialFile?: File | null;
+  onInitialFileConsumed?: () => void;
+}
+
+export const UploadModal = ({ initialFile, onInitialFileConsumed }: UploadModalProps) => {
   const { uploadOpen, zone = 'A', imageType = 'Example A', closeModal, setZone, setImageType } =
     useUploadModalUrlSync();
   const { status, s3Url, upload, reUpload, submit, reset } = useImageUpload();
+
+  useEffect(() => {
+    if (initialFile && uploadOpen && status === 'idle') {
+      upload(initialFile);
+      onInitialFileConsumed?.();
+    }
+  }, [initialFile, uploadOpen]);
 
   const isUploading = status === 'uploading';
   const isCropping = status === 'cropping' || status === 're-uploading' || status === 'submitting';

@@ -49,20 +49,29 @@ export const ActiveToolText = styled(Typography)({
   color: 'inherit',
 });
 
-export const UploadButtonRoot = styled(Button)({
-  position: 'absolute',
-  top: 16,
-  right: 72,         // sits to the left of the 40px logout IconButton (16 + 40 + 16 gap)
-  zIndex: 1000,
+const mapActionButtonStyles = {
   backdropFilter: 'blur(8px)',
   backgroundColor: 'rgba(255,255,255,0.92)',
   color: '#1a1a1a',
   boxShadow: '0 4px 20px rgba(0,0,0,0.25)',
-  textTransform: 'none',
+  textTransform: 'none' as const,
   fontWeight: 600,
   gap: 6,
   '&:hover': {
     backgroundColor: 'rgba(255,255,255,1)',
     boxShadow: '0 6px 24px rgba(0,0,0,0.3)',
   },
+};
+
+export const TopRightButtons = styled(Box)({
+  position: 'absolute',
+  top: 16,
+  right: 72,
+  zIndex: 1000,
+  display: 'flex',
+  gap: 8,
 });
+
+export const UploadButtonRoot = styled(Button)(mapActionButtonStyles);
+
+export const BrowseButtonRoot = styled(Button)(mapActionButtonStyles);

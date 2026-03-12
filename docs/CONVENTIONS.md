@@ -405,6 +405,24 @@ DrawingToolbar/
 
 ---
 
+## URL State Sync
+
+All meaningful UI state must be reflected in the URL via search params.
+Copying and pasting a URL must restore the user to the same view.
+
+**What belongs in the URL:**
+- Whether a modal or panel is open
+- Active filters (text search, date ranges, selects)
+- Selected values that affect what is displayed
+
+**What does NOT belong in the URL:**
+- Transient UI state (hover, scroll position, loading flags)
+- In-memory objects that cannot be serialized (e.g. a `File` object)
+
+Every feature that introduces a modal or panel with configurable state must implement a `use<FeatureName>UrlSync` hook that reads and writes all relevant params via `useSearchParams`. Follow the pattern of `useUploadModalUrlSync` and `useBrowseFilesUrlSync`.
+
+---
+
 ## Prettier
 
 Prettier is configured with `printWidth: 100` and formats automatically on save via VSCode.  
