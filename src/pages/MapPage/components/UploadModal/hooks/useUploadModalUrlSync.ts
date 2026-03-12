@@ -40,12 +40,13 @@ export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
     });
   };
 
-  // Closing the modal keeps imageUrl in the URL for sharing.
-  // The image is restored the next time the modal is opened.
   const closeModal = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('uploadModal');
+      next.delete('zone');
+      next.delete('imageType');
+      next.delete('imageUrl');
       return next;
     });
   };
