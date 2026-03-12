@@ -10,6 +10,9 @@ import { useMutation } from '@tanstack/react-query';
 // Services
 import { uploadService } from '@/services/upload.service';
 
+// Constants
+import { QUERY_PARAMS } from '@/constants';
+
 // Types
 import { UploadStatus, UseImageUploadReturn } from './useImageUpload.type';
 
@@ -17,14 +20,14 @@ export const useImageUpload = (): UseImageUploadReturn => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Initialise from URL so shared links restore the same image
-  const urlImageUrl = searchParams.get('imageUrl');
+  const urlImageUrl = searchParams.get(QUERY_PARAMS.UPLOAD.IMAGE_URL);
   const [s3Url, setS3Url] = useState<string | null>(urlImageUrl);
   const [status, setStatus] = useState<UploadStatus>(urlImageUrl ? 'cropping' : 'idle');
 
   const syncImageUrl = (url: string) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set('imageUrl', url);
+      next.set(QUERY_PARAMS.UPLOAD.IMAGE_URL, url);
       return next;
     });
   };
@@ -76,7 +79,7 @@ export const useImageUpload = (): UseImageUploadReturn => {
     setS3Url(null);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.delete('imageUrl');
+      next.delete(QUERY_PARAMS.UPLOAD.IMAGE_URL);
       // Keep uploadModal=true so the modal stays open after delete
       // Keep zone and imageType — they are user preferences
       return next;

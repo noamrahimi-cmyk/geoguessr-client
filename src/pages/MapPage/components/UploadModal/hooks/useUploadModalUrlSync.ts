@@ -4,6 +4,9 @@ import { useEffect } from 'react';
 // React Router
 import { useSearchParams } from 'react-router-dom';
 
+// Constants
+import { QUERY_PARAMS } from '@/constants';
+
 // Types
 import { ImageType, VALID_IMAGE_TYPES, VALID_ZONES, Zone, parseParam } from '../UploadModal.type';
 import { UseUploadModalUrlSyncReturn } from './useUploadModalUrlSync.type';
@@ -11,18 +14,18 @@ import { UseUploadModalUrlSyncReturn } from './useUploadModalUrlSync.type';
 export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const uploadOpen = searchParams.get('uploadModal') === 'true';
-  const zone = parseParam(searchParams.get('zone'), VALID_ZONES);
-  const imageType = parseParam(searchParams.get('imageType'), VALID_IMAGE_TYPES);
+  const uploadOpen = searchParams.get(QUERY_PARAMS.UPLOAD.MODAL) === 'true';
+  const zone = parseParam(searchParams.get(QUERY_PARAMS.UPLOAD.ZONE), VALID_ZONES);
+  const imageType = parseParam(searchParams.get(QUERY_PARAMS.UPLOAD.IMAGE_TYPE), VALID_IMAGE_TYPES);
 
   // If a shared URL contains imageUrl (but no uploadModal), auto-open the modal once on mount
   // so user2 sees the same state as user1.
   useEffect(() => {
-    if (searchParams.get('imageUrl') && searchParams.get('uploadModal') !== 'true') {
+    if (searchParams.get(QUERY_PARAMS.UPLOAD.IMAGE_URL) && searchParams.get(QUERY_PARAMS.UPLOAD.MODAL) !== 'true') {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          next.set('uploadModal', 'true');
+          next.set(QUERY_PARAMS.UPLOAD.MODAL, 'true');
           return next;
         },
         { replace: true },
@@ -33,9 +36,9 @@ export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
   const openModal = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set('uploadModal', 'true');
-      !next.get('zone') && next.set('zone', 'A');
-      !next.get('imageType') && next.set('imageType', 'Example A');
+      next.set(QUERY_PARAMS.UPLOAD.MODAL, 'true');
+      !next.get(QUERY_PARAMS.UPLOAD.ZONE) && next.set(QUERY_PARAMS.UPLOAD.ZONE, 'A');
+      !next.get(QUERY_PARAMS.UPLOAD.IMAGE_TYPE) && next.set(QUERY_PARAMS.UPLOAD.IMAGE_TYPE, 'Example A');
       return next;
     });
   };
@@ -43,10 +46,10 @@ export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
   const closeModal = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.delete('uploadModal');
-      next.delete('zone');
-      next.delete('imageType');
-      next.delete('imageUrl');
+      next.delete(QUERY_PARAMS.UPLOAD.MODAL);
+      next.delete(QUERY_PARAMS.UPLOAD.ZONE);
+      next.delete(QUERY_PARAMS.UPLOAD.IMAGE_TYPE);
+      next.delete(QUERY_PARAMS.UPLOAD.IMAGE_URL);
       return next;
     });
   };
@@ -54,7 +57,7 @@ export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
   const setZone = (v: Zone) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set('zone', v);
+      next.set(QUERY_PARAMS.UPLOAD.ZONE, v);
       return next;
     });
   };
@@ -62,7 +65,7 @@ export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
   const setImageType = (v: ImageType) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set('imageType', v);
+      next.set(QUERY_PARAMS.UPLOAD.IMAGE_TYPE, v);
       return next;
     });
   };

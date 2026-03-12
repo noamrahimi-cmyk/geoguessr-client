@@ -1,48 +1,51 @@
 // React Router
 import { useSearchParams } from 'react-router-dom';
 
+// Constants
+import { QUERY_PARAMS } from '@/constants';
+
 // Types
 import { UseBrowseFilesUrlSyncReturn } from './useBrowseFilesUrlSync.type';
 
 export const useBrowseFilesUrlSync = (): UseBrowseFilesUrlSyncReturn => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const browseOpen = searchParams.get('browseModal') === 'true';
-  const nameFilter = searchParams.get('browseFilter') ?? '';
+  const browseOpen = searchParams.get(QUERY_PARAMS.BROWSE.MODAL) === 'true';
+  const nameFilter = searchParams.get(QUERY_PARAMS.BROWSE.FILTER) ?? '';
   const dates: [string, string] = [
-    searchParams.get('browseFrom') ?? '',
-    searchParams.get('browseTo') ?? '',
+    searchParams.get(QUERY_PARAMS.BROWSE.FROM) ?? '',
+    searchParams.get(QUERY_PARAMS.BROWSE.TO) ?? '',
   ];
 
   const openModal = () =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set('browseModal', 'true');
+      next.set(QUERY_PARAMS.BROWSE.MODAL, 'true');
       return next;
     });
 
   const closeModal = () =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.delete('browseModal');
-      next.delete('browseFilter');
-      next.delete('browseFrom');
-      next.delete('browseTo');
+      next.delete(QUERY_PARAMS.BROWSE.MODAL);
+      next.delete(QUERY_PARAMS.BROWSE.FILTER);
+      next.delete(QUERY_PARAMS.BROWSE.FROM);
+      next.delete(QUERY_PARAMS.BROWSE.TO);
       return next;
     });
 
   const setNameFilter = (v: string) =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      v ? next.set('browseFilter', v) : next.delete('browseFilter');
+      v ? next.set(QUERY_PARAMS.BROWSE.FILTER, v) : next.delete(QUERY_PARAMS.BROWSE.FILTER);
       return next;
     });
 
   const setDates = ([from, to]: [string, string]) =>
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      from ? next.set('browseFrom', from) : next.delete('browseFrom');
-      to ? next.set('browseTo', to) : next.delete('browseTo');
+      from ? next.set(QUERY_PARAMS.BROWSE.FROM, from) : next.delete(QUERY_PARAMS.BROWSE.FROM);
+      to ? next.set(QUERY_PARAMS.BROWSE.TO, to) : next.delete(QUERY_PARAMS.BROWSE.TO);
       return next;
     });
 

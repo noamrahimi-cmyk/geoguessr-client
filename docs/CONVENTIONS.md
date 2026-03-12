@@ -423,6 +423,32 @@ Every feature that introduces a modal or panel with configurable state must impl
 
 ---
 
+## Query Param Keys
+
+All URL search param key strings must be defined in `src/constants/queryParams.constants.ts` and accessed via the `QUERY_PARAMS` constant. Never hardcode param key strings inline.
+
+```ts
+// ✅ Correct
+searchParams.get(QUERY_PARAMS.BROWSE.MODAL);
+
+// ❌ Wrong — hardcoded string
+searchParams.get('browseModal');
+```
+
+Keys are grouped by feature namespace:
+
+```ts
+export const QUERY_PARAMS = {
+  MAP:    { LAT: 'lat', LNG: 'lng', ZOOM: 'zoom', TOOL: 'tool' },
+  UPLOAD: { MODAL: 'uploadModal', ZONE: 'zone', IMAGE_TYPE: 'imageType', IMAGE_URL: 'imageUrl' },
+  BROWSE: { MODAL: 'browseModal', FILTER: 'browseFilter', FROM: 'browseFrom', TO: 'browseTo' },
+} as const;
+```
+
+When adding a new feature with URL params, add its group to `QUERY_PARAMS` before writing the hook.
+
+---
+
 ## Prettier
 
 Prettier is configured with `printWidth: 100` and formats automatically on save via VSCode.  
