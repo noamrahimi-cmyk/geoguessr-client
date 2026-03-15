@@ -1,0 +1,1 @@
+export { useResultsSync } from './useResultsSync';

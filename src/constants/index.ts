@@ -15,3 +15,4 @@ export {
 
 export { ROUTES } from './routes.constants';
 export { QUERY_PARAMS } from './queryParams.constants';
+export { COORD_TOLERANCE } from './coordinate.constants';

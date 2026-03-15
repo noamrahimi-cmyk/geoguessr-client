@@ -1,0 +1,1 @@
+export { UploadModalProps } from './UploadModalProps';

@@ -12,7 +12,8 @@
       "Bash(\"c:/Users/Noam Rahimi/Desktop/GG:*)",
       "Bash(node --version)",
       "Bash(npm install:*)",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Bash(node -e \"const p=require\\(''./package.json''\\); const keys=[''react'',''vite'',''react-leaflet'',''react-router-dom'',''@mui/material'',''@tanstack/react-query'',''typescript'',''eslint'',''leaflet'']; keys.forEach\\(k=>{ const v=p.dependencies?.[k]||p.devDependencies?.[k]; v&&console.log\\(k+'': ''+v\\) }\\)\")"
     ]
   }
 }

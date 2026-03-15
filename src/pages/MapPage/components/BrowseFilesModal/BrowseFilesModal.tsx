@@ -77,12 +77,11 @@ export const BrowseFilesModal = ({ onFileSelect }: BrowseFilesModalProps) => {
         const blob = await response.blob();
         const fileObj = new File([blob], file.filename, { type: blob.type });
         onFileSelect(fileObj);
-        closeModal();
       } finally {
         setSelecting(null);
       }
     },
-    [onFileSelect, closeModal],
+    [onFileSelect],
   );
 
   return (

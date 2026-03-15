@@ -41,12 +41,10 @@ import { useUploadModalUrlSync } from './hooks/useUploadModalUrlSync';
 // Types
 import { ImageType, Zone } from './UploadModal.type';
 
-interface UploadModalProps {
-  initialFile?: File | null;
-  onInitialFileConsumed?: () => void;
-}
+// Local Interfaces
+import { UploadModalProps } from './interfaces';
 
-export const UploadModal = ({ initialFile, onInitialFileConsumed }: UploadModalProps) => {
+export const UploadModal = ({ initialFile, onInitialFileConsumed, onResults }: UploadModalProps) => {
   const { uploadOpen, zone = 'A', imageType = 'Example A', closeModal, setZone, setImageType } =
     useUploadModalUrlSync();
   const { status, s3Url, upload, reUpload, submit, reset } = useImageUpload();
@@ -65,7 +63,12 @@ export const UploadModal = ({ initialFile, onInitialFileConsumed }: UploadModalP
 
   const handleFileDrop = useCallback((file: File) => upload(file), [upload]);
   const handleApprove = useCallback((blob: Blob) => reUpload(blob), [reUpload]);
-  const handleSubmit = () => submit(zone, imageType, closeModal);
+  const handleSubmit = () =>
+    // Note: do NOT call closeModal() here — onResults/openDrawer closes the modal
+    // in one setSearchParams call to avoid race conditions with URL state.
+    submit(zone, imageType, (results, s3Url) => {
+      onResults?.(results, s3Url);
+    });
 
   return (
     <ThemeProvider theme={darkTheme}>

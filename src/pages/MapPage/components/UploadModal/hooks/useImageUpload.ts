@@ -10,6 +10,9 @@ import { useMutation } from '@tanstack/react-query';
 // Services
 import { uploadService } from '@/services/upload.service';
 
+// Interfaces
+import { ResultItem } from '@/interfaces';
+
 // Constants
 import { QUERY_PARAMS } from '@/constants';
 
@@ -50,10 +53,6 @@ export const useImageUpload = (): UseImageUploadReturn => {
     mutationFn: ({ zone, imageType }: { zone: string; imageType: string }) =>
       uploadService.submit(s3Url!, zone, imageType),
 
-    onSuccess: () => {
-      reset();
-    },
-
     onError: () => {
       setStatus('cropping');
     },
@@ -69,9 +68,15 @@ export const useImageUpload = (): UseImageUploadReturn => {
     runUpload({ file: blob });
   };
 
-  const submit = (zone: string, imageType: string, onSuccess?: () => void) => {
+  const submit = (zone: string, imageType: string, onSuccess?: (results: ResultItem[], s3Url: string) => void) => {
     setStatus('submitting');
-    runSubmit({ zone, imageType }, { onSuccess });
+    const capturedS3Url = s3Url!; // capture before reset() clears it
+    runSubmit({ zone, imageType }, {
+      onSuccess: (data) => {
+        reset();
+        onSuccess?.(data, capturedS3Url);
+      },
+    });
   };
 
   const reset = () => {
