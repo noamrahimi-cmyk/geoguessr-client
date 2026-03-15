@@ -1,6 +1,9 @@
 // Interfaces
 import { Coordinates } from '@/interfaces';
 
+// Constants
+import { COORD_TOLERANCE } from '@/constants';
+
 /**
  * Parses a decimal Geo coordinate string into a Coordinates object.
  *
@@ -35,6 +38,8 @@ export const isValidLatitude = (lat: number): boolean =>
 
 export const isValidLongitude = (lng: number): boolean =>
   !isNaN(lng) && lng >= -180 && lng <= 180;
+
+export const coordsMatch = (a: number, b: number) => Math.abs(a - b) < COORD_TOLERANCE;
 
 /**
  * Formats coordinates to a human-readable string.

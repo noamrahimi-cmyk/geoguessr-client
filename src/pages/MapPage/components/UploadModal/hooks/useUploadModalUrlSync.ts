@@ -20,8 +20,13 @@ export const useUploadModalUrlSync = (): UseUploadModalUrlSyncReturn => {
 
   // If a shared URL contains imageUrl (but no uploadModal), auto-open the modal once on mount
   // so user2 sees the same state as user1.
+  // Skip if isResults=true — the imageUrl is being used to restore results, not the upload modal.
   useEffect(() => {
-    if (searchParams.get(QUERY_PARAMS.UPLOAD.IMAGE_URL) && searchParams.get(QUERY_PARAMS.UPLOAD.MODAL) !== 'true') {
+    if (
+      searchParams.get(QUERY_PARAMS.UPLOAD.IMAGE_URL) &&
+      searchParams.get(QUERY_PARAMS.UPLOAD.MODAL) !== 'true' &&
+      searchParams.get(QUERY_PARAMS.RESULTS.IS_RESULTS) !== 'true'
+    ) {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);

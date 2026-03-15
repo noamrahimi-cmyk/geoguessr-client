@@ -4,12 +4,12 @@
 
 | Concern | Library |
 |---|---|
-| UI Framework | React 18 + TypeScript |
-| Build Tool | Vite 5 |
+| UI Framework | React 19 + TypeScript 5 |
+| Build Tool | Vite 7 |
 | Styling | MUI v6 + Emotion |
-| Routing | React Router v6 |
+| Routing | React Router v7 |
 | Server State | TanStack React Query v5 |
-| Map | Leaflet + react-leaflet v4 |
+| Map | Leaflet 1.9 + react-leaflet v5 |
 | Drawing Tools | leaflet-draw |
 | Linting | ESLint 8 (strict) |
 | Formatting | Prettier |
@@ -43,30 +43,39 @@ react-leaflet's `useMap()` and `useMapEvents()` hooks can only be called inside 
 - `MapEventHandler` — listens to map move/zoom and writes to URL.
 - `FlyToController` — reacts to coordinate search results and calls `map.flyTo()`.
 - `DrawingControlManager` — bridges URL tool state to leaflet-draw handlers.
+- `ResultDetailPopup` — renders a popup + circle marker for the selected result item.
 
 This pattern keeps `MapView.tsx` declarative and free of direct Leaflet imperative calls.
 
 ---
 
-### 3. Type Isolation (`ComponentName.type.ts`)
+### 3. Interfaces vs Types
 
-Types and interfaces are **never declared inside `.tsx` or `.ts` implementation files**. They are always exported from dedicated `.type.ts` or `.interfaces.ts` files.
+**Interfaces** and **types** serve different purposes and are stored separately.
 
-- If a type belongs to a single component/hook/util, place it in a co-located `<name>.type.ts` file.
-- If a type is shared across multiple components, place it in `src/types/`.
+**Interfaces** describe object shapes (props, return values, API responses). They live in dedicated `interfaces/` folders:
 
-**Example:**
+```
+ComponentName/
+└── interfaces/
+    ├── ComponentNameProps.ts    # Props interface
+    └── index.ts                 # Barrel export
+```
+
+Shared interfaces (used in 2+ files) go in `src/interfaces/`.
+
+**Types** are type aliases — unions, mapped types, utility types. They live in co-located `.type.ts` files next to the file that owns them:
+
 ```
 UploadModal/
-  UploadModal.tsx
-  UploadModal.type.ts          ← Zone, ImageType
+  UploadModal.type.ts          ← Zone, ImageType (union types)
 hooks/
-  useImageUpload.ts
   useImageUpload.type.ts       ← UploadStatus, UseImageUploadReturn
 utils/
-  coordinate.parser.utils.ts
   coordinate.parser.type.ts    ← CoordinateParser
 ```
+
+**Rule of thumb:** if it uses the `interface` keyword → `interfaces/` folder. If it uses the `type` keyword → `.type.ts` file.
 
 ---
 
@@ -81,7 +90,7 @@ All MUI `sx={{}}` style objects are extracted into co-located `.style.ts` files.
 
 ---
 
-### 4. Mock Authentication
+### 5. Mock Authentication
 
 Authentication is simulated with a `setTimeout`-based mock in `AuthContext`. The `AuthProvider` restores sessions from `localStorage` on mount.
 
@@ -89,7 +98,7 @@ Authentication is simulated with a `setTimeout`-based mock in `AuthContext`. The
 
 ---
 
-### 5. Satellite Tiles (No API Key Required)
+### 6. Satellite Tiles (No API Key Required)
 
 The map uses ESRI World Imagery tiles:
 ```
@@ -99,7 +108,7 @@ These are publicly available without authentication for standard usage. Labels a
 
 ---
 
-### 6. React Query
+### 7. React Query
 
 React Query is configured globally but not yet used for fetching. It is in place for when real API integrations begin. The `queryClient` is initialized in `main.tsx` with sensible defaults (5-minute stale time, 1 retry).
 
@@ -115,12 +124,16 @@ useMapUrlSync (reads + writes URL)
     │
     ├──► MapView (initializes MapContainer with URL state)
     │       │
-    │       ├── MapEventHandler ──► writes position back to URL on move
-    │       ├── FlyToController ──► responds to coordinate search
-    │       └── DrawingControlManager ──► activates leaflet-draw handlers
+    │       ├── MapEventHandler    ──► writes position back to URL on move
+    │       ├── FlyToController    ──► responds to coordinate search
+    │       ├── DrawingControlManager ──► activates leaflet-draw handlers
+    │       ├── SearchMarker       ──► places marker on coordinate search
+    │       └── ResultDetailPopup  ──► popup for selected result item
     │
-    └──► DrawingToolbar (reads activeTool, writes activeTool to URL)
-    └──► CoordinateSearchBar (raises coordinates → parent sets flyToTarget state)
+    ├──► DrawingToolbar (reads activeTool, writes activeTool to URL)
+    ├──► CoordinateSearchBar (raises coordinates → parent sets searchTarget state)
+    ├──► UploadModal → useImageUpload → uploadService → openDrawer (URL + state)
+    └──► ResultsDrawer (reads results state, raises onItemClick → MapPage flies map)
 ```
 
 ---
