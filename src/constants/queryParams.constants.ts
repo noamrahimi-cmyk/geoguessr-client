@@ -17,4 +17,7 @@ export const QUERY_PARAMS = {
     FROM: 'browseFrom',
     TO: 'browseTo',
   },
+  RESULTS: {
+    IS_RESULTS: 'isResults',
+  },
 };

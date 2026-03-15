@@ -1,4 +1,4 @@
-export { parseGeoCoordinates, isValidLatitude, isValidLongitude, formatCoordinates } from './coordinate.utils';
+export { parseGeoCoordinates, isValidLatitude, isValidLongitude, formatCoordinates, coordsMatch } from './coordinate.utils';
 export { parseDmsCoordinates } from './coordinate.dms.utils';
 export { parseUtmCoordinates, getUtmZoneLetter, getUtmZoneNumber } from './coordinate.utm.utils';
 export { parseCoordinates } from './coordinate.parser.utils';
