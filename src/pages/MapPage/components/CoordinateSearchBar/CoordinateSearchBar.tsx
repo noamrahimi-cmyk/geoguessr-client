@@ -1,6 +1,9 @@
 // React
 import { useState } from 'react';
 
+// Hooks
+import { useLogger } from '@/hooks';
+
 // MUI Icons
 import { Clear as ClearIcon } from '@mui/icons-material';
 
@@ -24,9 +27,10 @@ import {
 export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
   const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const { log } = useLogger();
 
   const handleSearch = () => {
-    console.log(`[Searching Coordinates] Received: ${inputValue}`);
+    log('search', `Coordinates: ${inputValue}`, 'received');
 
     const trimmed = inputValue.trim();
     if (!trimmed) {

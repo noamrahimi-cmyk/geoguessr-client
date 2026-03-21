@@ -1,6 +1,9 @@
 // React
 import { useState } from 'react';
 
+// Hooks
+import { useLogger } from '@/hooks';
+
 // MUI
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 
@@ -19,9 +22,10 @@ import { COPY_FEEDBACK_DURATION } from './constants';
  */
 export const CopyCoordinatesComponent = ({ label, value }: CopyCoordinatesComponentProps) => {
   const [copied, setCopied] = useState(false);
+  const { log } = useLogger();
 
   const handleCopy = () => {
-    console.log(`[Copy Coordinate] Sending: ${value}`);
+    log('copy', `Coordinates: ${value}`, 'sending');
     navigator.clipboard.writeText(value).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION);

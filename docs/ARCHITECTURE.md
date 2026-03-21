@@ -126,9 +126,63 @@ The compiler automatically memoizes components, functions, and values at build t
 
 ---
 
-### 8. React Query
+### 8. Centralized Logging
 
-React Query is configured globally but not yet used for fetching. It is in place for when real API integrations begin. The `queryClient` is initialized in `main.tsx` with sensible defaults (5-minute stale time, 1 retry).
+All user-facing events go through `useLogger` (from `@/hooks`), which automatically injects the authenticated user and delegates to the internal `sendLog` transport. Do not call `sendLog` from application code.
+
+**Usage:**
+
+```ts
+const { log } = useLogger();
+
+// Single-stage events
+log('search', inputValue);
+log('copy', coordinateString);
+
+// Multi-stage events — always log both sending and received
+log('upload', JSON.stringify({ fileName, sizeKB }), 'sending');
+log('upload', JSON.stringify({ url }), 'received');
+```
+
+`useLogger` falls back to an anonymous user object when no session is active — user data is never `null` in the log body.
+
+**Log body sent to the endpoint (JSON):**
+
+```json
+{
+  "user": { "id": "1", "username": "noam", "email": "noam@...", "role": "admin" },
+  "eventType": "upload",
+  "payload": "{\"fileName\":\"photo.jpg\",\"sizeKB\":\"142.3 KB\"}",
+  "stage": "sending",
+  "metadata": {
+    "timestamp": "2026-03-21T10:00:00.000Z",
+    "url": "http://localhost:3000/map?lat=31.77&lng=35.21&zoom=8&tool=none"
+  }
+}
+```
+
+`stage` is omitted for single-stage events (`search`, `copy`).
+
+**Endpoint** is configured via `VITE_LOGS_ENDPOINT` in `.env`. See `.env.example` for the template.
+
+**Current event types** (`LogEventType` in `src/interfaces/log.interfaces.ts`):
+
+| Type | Stage | Fired when |
+|---|---|---|
+| `search` | — | User submits the coordinate search bar |
+| `copy` | — | User clicks the copy button on a coordinate row in the search marker popup |
+| `upload` | `sending` / `received` | File is sent to / received from the upload API |
+| `submit` | `sending` / `received` | Processed image is submitted to / results received from the submit API |
+
+**To add a new event type:** extend the `LogEventType` union in `src/interfaces/log.interfaces.ts`, then call `log('<newType>', payload)` (and optionally a `stage`) at the relevant call site.
+
+---
+
+### 9. React Query
+
+React Query is configured globally. The `queryClient` is initialized in `main.tsx` with sensible defaults (5-minute stale time, 1 retry).
+
+`useMutation` is currently used in `useImageUpload` to wrap the upload and submit service calls, giving automatic loading state and error handling. `useQuery` is not yet used — it is in place for when real read API integrations begin.
 
 ---
 

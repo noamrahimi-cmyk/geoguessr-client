@@ -252,6 +252,34 @@ import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './c
 
 ---
 
+## Logging
+
+**Never use `console.log` for user-facing events.** All events must go through the centralized logging service.
+
+**`useLogger` is the single public logging API.** Use it in any React component or hook:
+
+```ts
+const { log } = useLogger();
+
+// Single-stage events — no stage argument
+log('search', inputValue);
+log('copy', coordinateString);
+
+// Multi-stage events — always pass 'sending' then 'received'
+log('upload', JSON.stringify({ fileName, sizeKB }), 'sending');
+log('upload', JSON.stringify({ url }), 'received');
+```
+
+`useLogger` automatically attaches the authenticated user from `AuthContext`. Falls back to an anonymous user when no session is active — never pass user data manually.
+
+**Services and utilities must not log.** They are pure I/O layers. If you need to log around a service call, do it in the hook that calls the service (e.g. `useImageUpload`).
+
+**Do not call `sendLog` from application code.** It is an internal transport used only by `useLogger`.
+
+`console.warn` and `console.error` remain allowed for internal/operational messages (e.g. network failures inside the log service itself).
+
+---
+
 ## React Compiler — No useCallback or useMemo
 
 The project uses the React Compiler (`babel-plugin-react-compiler`). The compiler automatically infers and applies memoization at build time, making manual `useCallback` and `useMemo` calls redundant and noisy.
@@ -293,6 +321,7 @@ const value = useMemo<SomeType>(() => ({ ...state, doA, doB }), [state, doA, doB
 | `unused-imports/no-unused-imports` | error | Clean imports |
 | `react-hooks/rules-of-hooks` | error | Hooks rules |
 | `react-hooks/exhaustive-deps` | warn | Dependency arrays |
+| `@typescript-eslint/no-unused-expressions: ['error', { allowShortCircuit: true }]` | error | Allow `&&` side-effects, ban standalone expressions |
 | `no-console` (except warn/error) | warn | No debug logs |
 | `prefer-const` | error | Immutable bindings |
 | `eqeqeq` | error | Strict equality |
