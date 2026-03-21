@@ -47,7 +47,7 @@ export const Login = () => {
   const handleChange =
     (field: keyof LoginCredentials) => (event: React.ChangeEvent<HTMLInputElement>) => {
       setCredentials((prev) => ({ ...prev, [field]: event.target.value }));
-      if (error) setError(null);
+      error && setError(null);
     };
 
   const handleSubmit = async (event: React.FormEvent) => {

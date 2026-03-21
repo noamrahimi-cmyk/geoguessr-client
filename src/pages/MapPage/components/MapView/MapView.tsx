@@ -6,6 +6,7 @@ import {
   DrawingControlManager,
   FlyToController,
   MapEventHandler,
+  ResultDetailPopup,
   SearchMarker,
 } from './controllers';
 
@@ -29,7 +30,7 @@ import { MapContainerBox } from './MapView.style';
  * Renders a full-screen Leaflet map with satellite tiles, URL state sync,
  * coordinate fly-to, search marker, and drawing tool integration.
  */
-export const MapView = ({ searchTarget }: MapViewProps) => {
+export const MapView = ({ searchTarget, selectedResult }: MapViewProps) => {
   const { mapState, updatePosition, setActiveTool } = useMapUrlSync();
 
   const handleDrawComplete = (tool: DrawingTool) => {
@@ -60,6 +61,9 @@ export const MapView = ({ searchTarget }: MapViewProps) => {
 
         {/* Search result marker — replaced on each new search */}
         <SearchMarker target={searchTarget} />
+
+        {/* Result detail popup — shown when a result item is selected */}
+        {selectedResult && <ResultDetailPopup item={selectedResult} />}
       </MapContainer>
     </MapContainerBox>
   );

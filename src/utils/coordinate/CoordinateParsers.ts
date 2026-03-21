@@ -2,15 +2,11 @@
 import { toLatLon } from 'utm';
 
 // Utils
+import { isValidLatitudeAndLongitude } from './coordinate.utils';
 import { RegexBuilderCoordinates } from './RegexBuilderCoordinates';
 
 // Local Interfaces
 import { CoordinateParseProps } from './interfaces/coordinate.interfaces';
-
-// Help Functions   —
-// Validate latitude and longitude coordinate
-const isValidLatitudeAndLongitude = (lat: number, lng: number): boolean =>
-  !isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 
 // ---------------------------------------------------------------------------
 // DMS  —  "31°15'10.7"N 34°47'29.3"E"  ("66º    1'10.7" s 34°47'29.3"E")

@@ -82,6 +82,44 @@ import { RouteKey } from '@/constants/routes.constants';
 
 ---
 
+## Conditional Side Effects
+
+**Use `&&` instead of `if` for single-statement side effects.**
+
+```ts
+// ✅ Correct
+error && setError(null);
+event.key === 'Enter' && handleSearch();
+
+// ❌ Wrong
+if (error) setError(null);
+if (event.key === 'Enter') handleSearch();
+```
+
+**Exception — guard clauses** (`return`, `throw`) always use `if`:
+
+```ts
+// ✅ Correct — guard clause keeps if
+if (!map) return;
+if (!match) throw new Error('...');
+```
+
+---
+
+## Array Existence Checks
+
+**Use `array.length` to check if an array has items, not `array[0]`.**
+
+```ts
+// ✅ Correct
+items.length && process(items[0]);
+
+// ❌ Wrong — index access as a boolean
+items[0] && process(items[0]);
+```
+
+---
+
 ## Arrow Function Style
 
 **Use expression bodies when the function body is only a return statement.**
@@ -392,6 +430,50 @@ DrawingToolbar/
 - Never use `export type` — always use regular exports: `export { Foo } from '...'`. Convention only (no ESLint enforcement), enabled by removing `isolatedModules` from `tsconfig.json`.
 - Avoid `any` — use `unknown` and narrow with type guards.
 - Use `satisfies` only for inline validation (not as a replacement for styled components).
+
+---
+
+## URL State Sync
+
+All meaningful UI state must be reflected in the URL via search params.
+Copying and pasting a URL must restore the user to the same view.
+
+**What belongs in the URL:**
+- Whether a modal or panel is open
+- Active filters (text search, date ranges, selects)
+- Selected values that affect what is displayed
+
+**What does NOT belong in the URL:**
+- Transient UI state (hover, scroll position, loading flags)
+- In-memory objects that cannot be serialized (e.g. a `File` object)
+
+Every feature that introduces a modal or panel with configurable state must implement a `use<FeatureName>UrlSync` hook that reads and writes all relevant params via `useSearchParams`. Follow the pattern of `useUploadModalUrlSync` and `useBrowseFilesUrlSync`.
+
+---
+
+## Query Param Keys
+
+All URL search param key strings must be defined in `src/constants/queryParams.constants.ts` and accessed via the `QUERY_PARAMS` constant. Never hardcode param key strings inline.
+
+```ts
+// ✅ Correct
+searchParams.get(QUERY_PARAMS.BROWSE.MODAL);
+
+// ❌ Wrong — hardcoded string
+searchParams.get('browseModal');
+```
+
+Keys are grouped by feature namespace:
+
+```ts
+export const QUERY_PARAMS = {
+  MAP:    { LAT: 'lat', LNG: 'lng', ZOOM: 'zoom', TOOL: 'tool' },
+  UPLOAD: { MODAL: 'uploadModal', ZONE: 'zone', IMAGE_TYPE: 'imageType', IMAGE_URL: 'imageUrl' },
+  BROWSE: { MODAL: 'browseModal', FILTER: 'browseFilter', FROM: 'browseFrom', TO: 'browseTo' },
+} as const;
+```
+
+When adding a new feature with URL params, add its group to `QUERY_PARAMS` before writing the hook.
 
 ---
 

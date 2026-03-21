@@ -26,7 +26,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
   const [error, setError] = useState<string | null>(null);
 
   const handleSearch = () => {
-    console.log(`searching coordinates: ${inputValue}`);
+    console.log(`[Searching Coordinates] Received: ${inputValue}`);
     const trimmed = inputValue.trim();
     if (!trimmed) {
       setError('Please enter coordinates.');
@@ -57,7 +57,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
-    if (error) setError(null);
+    error && setError(null);
   };
 
   return (

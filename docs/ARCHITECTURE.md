@@ -2,18 +2,18 @@
 
 ## Tech Stack
 
-| Concern | Library |
-|---|---|
-| UI Framework | React 19 + TypeScript |
-| Build Tool | Vite 7 |
-| Styling | MUI v6 + Emotion |
-| Routing | React Router v7 |
-| Server State | TanStack React Query v5 |
-| Map | Leaflet + react-leaflet v5 |
-| Drawing Tools | leaflet-draw |
-| React Compiler | babel-plugin-react-compiler |
-| Linting | ESLint 8 (strict) |
-| Formatting | Prettier |
+| Concern        | Library                        |
+| -------------- | ------------------------------ |
+| UI Framework   | React 19 + TypeScript 5        |
+| Build Tool     | Vite 7                         |
+| Styling        | MUI v6 + Emotion               |
+| Routing        | React Router v7                |
+| Server State   | TanStack React Query v5        |
+| Map            | Leaflet 1.9 + react-leaflet v5 |
+| Drawing Tools  | leaflet-draw                   |
+| React Compiler | babel-plugin-react-compiler    |
+| Linting        | ESLint 8 (strict)              |
+| Formatting     | Prettier                       |
 
 ---
 
@@ -24,11 +24,13 @@
 Map position (`lat`, `lng`, `zoom`) and the active drawing tool are stored in URL search params.
 
 **Why:**
+
 - Makes every map view shareable by copying the URL.
 - Browser back/forward navigation works naturally.
 - No need for global state management (Redux, Zustand) for map state.
 
 **URL format:**
+
 ```
 /map?lat=31.7683&lng=35.2137&zoom=8&tool=none
 ```
@@ -50,18 +52,49 @@ This pattern keeps `MapView.tsx` declarative and free of direct Leaflet imperati
 
 ---
 
-### 3. Style Isolation (`ComponentName.style.ts`)
+### 3. Interfaces vs Types
+
+**Interfaces** and **types** serve different purposes and are stored separately.
+
+**Interfaces** describe object shapes (props, return values, API responses). They live in dedicated `interfaces/` folders:
+
+```
+ComponentName/
+└── interfaces/
+    ├── ComponentNameProps.ts    # Props interface
+    └── index.ts                 # Barrel export
+```
+
+Shared interfaces (used in 2+ files) go in `src/interfaces/`.
+
+**Types** are type aliases — unions, mapped types, utility types. They live in co-located `.type.ts` files next to the file that owns them:
+
+```
+UploadModal/
+  UploadModal.type.ts          ← Zone, ImageType (union types)
+hooks/
+  useImageUpload.type.ts       ← UploadStatus, UseImageUploadReturn
+utils/
+  coordinate.parser.type.ts    ← CoordinateParser
+```
+
+**Rule of thumb:** if it uses the `interface` keyword → `interfaces/` folder. If it uses the `type` keyword → `.type.ts` file.
+
+---
+
+### 4. Style Isolation (`ComponentName.style.ts`)
 
 All MUI `sx={{}}` style objects are extracted into co-located `.style.ts` files.
 
 **Why:**
+
 - Keeps component files focused on behaviour and structure.
 - Styles are independently testable and reviewable.
 - Eliminates inline style clutter in JSX.
 
 ---
 
-### 4. Mock Authentication
+### 5. Mock Authentication
 
 Authentication is simulated with a `setTimeout`-based mock in `AuthContext`. The `AuthProvider` restores sessions from `localStorage` on mount.
 
@@ -69,29 +102,31 @@ Authentication is simulated with a `setTimeout`-based mock in `AuthContext`. The
 
 ---
 
-### 5. Satellite Tiles (No API Key Required)
+### 6. Satellite Tiles (No API Key Required)
 
 The map uses ESRI World Imagery tiles:
+
 ```
 https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}
 ```
+
 These are publicly available without authentication for standard usage. Labels are optionally overlaid from OpenStreetMap.
 
 ---
 
-### 6. React Compiler
+### 7. React Compiler
 
 The project uses `babel-plugin-react-compiler` (React Forget), integrated via `@vitejs/plugin-react`'s Babel pipeline in [vite.config.ts](../vite.config.ts):
 
 ```ts
-plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })]
+plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })];
 ```
 
 The compiler automatically memoizes components, functions, and values at build time — making manual `useCallback` and `useMemo` calls unnecessary. As a result, neither hook is used anywhere in the codebase. Plain functions and variables are written instead, and the compiler applies the equivalent optimizations automatically.
 
 ---
 
-### 7. React Query
+### 8. React Query
 
 React Query is configured globally but not yet used for fetching. It is in place for when real API integrations begin. The `queryClient` is initialized in `main.tsx` with sensible defaults (5-minute stale time, 1 retry).
 
@@ -107,12 +142,16 @@ useMapUrlSync (reads + writes URL)
     │
     ├──► MapView (initializes MapContainer with URL state)
     │       │
-    │       ├── MapEventHandler ──► writes position back to URL on move
-    │       ├── FlyToController ──► responds to coordinate search
-    │       └── DrawingControlManager ──► activates leaflet-draw handlers
+    │       ├── MapEventHandler    ──► writes position back to URL on move
+    │       ├── FlyToController    ──► responds to coordinate search
+    │       ├── DrawingControlManager ──► activates leaflet-draw handlers
+    │       ├── SearchMarker       ──► places marker on coordinate search
+    │       └── ResultDetailPopup  ──► popup for selected result item
     │
-    └──► DrawingToolbar (reads activeTool, writes activeTool to URL)
-    └──► CoordinateSearchBar (raises coordinates → parent sets flyToTarget state)
+    ├──► DrawingToolbar (reads activeTool, writes activeTool to URL)
+    ├──► CoordinateSearchBar (raises coordinates → parent sets searchTarget state)
+    ├──► UploadModal → useImageUpload → uploadService → openDrawer (URL + state)
+    └──► ResultsDrawer (reads results state, raises onItemClick → MapPage flies map)
 ```
 
 ---

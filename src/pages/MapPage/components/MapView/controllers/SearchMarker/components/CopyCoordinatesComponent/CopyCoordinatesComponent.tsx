@@ -21,7 +21,7 @@ export const CopyCoordinatesComponent = ({ label, value }: CopyCoordinatesCompon
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    console.log(`copy coordinate: ${value}`);
+    console.log(`[Copy Coordinate] Sending: ${value}`);
     navigator.clipboard.writeText(value).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), COPY_FEEDBACK_DURATION);

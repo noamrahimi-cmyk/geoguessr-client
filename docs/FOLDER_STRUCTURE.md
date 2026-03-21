@@ -16,14 +16,17 @@ geoguessr-client/
 │   │   ├── theme.ts
 │   │   └── index.ts
 │   │
-│   ├── interfaces/               # Shared TypeScript interfaces & types
+│   ├── interfaces/               # Shared TypeScript interfaces (used in 2+ files)
 │   │   ├── auth.interfaces.ts
 │   │   ├── map.interfaces.ts
+│   │   ├── result.interfaces.ts
 │   │   └── index.ts              # Barrel export
 │   │
-│   ├── constants/                # App-wide constants
+│   ├── constants/                # App-wide constants (used in 2+ files)
 │   │   ├── map.constants.ts      # Tile URLs, default center/zoom
 │   │   ├── routes.constants.ts   # Route path constants
+│   │   ├── queryParams.constants.ts  # All URL search param key strings
+│   │   ├── coordinate.constants.ts   # COORD_TOLERANCE
 │   │   └── index.ts              # Barrel export
 │   │
 │   ├── utils/                    # Pure utility functions
@@ -40,6 +43,9 @@ geoguessr-client/
 │   │       │   └── index.ts
 │   │       └── interfaces/
 │   │           └── coordinate.interfaces.ts # CoordinateParseProps interface
+│   │
+│   ├── services/                 # API service layer
+│   │   └── upload.service.ts     # upload + submit (currently mocked)
 │   │
 │   ├── contexts/                 # React Contexts
 │   │   ├── AuthContext/
@@ -77,11 +83,26 @@ geoguessr-client/
 │           ├── MapPage.tsx        # Page orchestrator
 │           ├── MapPage.style.ts   # styled() components for MapPage
 │           ├── index.ts
-│           ├── constants/         # MapPage-specific constants
-│           │   ├── mapPage.constants.ts
+│           ├── constants/         # MapPage-scoped constants
+│           │   ├── mapPage.constants.ts   # ACTIVE_TOOL_LABELS
+│           │   ├── results.constants.ts   # STAR_COUNT
+│           │   └── index.ts
+│           ├── hooks/             # Hooks local to MapPage
+│           │   ├── useResultsSync.ts
 │           │   └── index.ts
 │           └── components/        # Components used only in MapPage
-│               ├── index.ts       # Barrel: exports all components + useMapUrlSync
+│               ├── index.ts       # Barrel: exports all components + local hooks
+│               │
+│               ├── BrowseFilesModal/
+│               │   ├── BrowseFilesModal.tsx
+│               │   ├── BrowseFilesModal.style.ts
+│               │   ├── BrowseFilesModal.type.ts
+│               │   ├── index.ts
+│               │   ├── hooks/
+│               │   │   ├── useBrowseFilesUrlSync.ts
+│               │   │   └── useBrowseFilesUrlSync.type.ts
+│               │   └── utils/
+│               │       └── assetImages.ts
 │               │
 │               ├── CoordinateSearchBar/
 │               │   ├── CoordinateSearchBar.tsx
@@ -100,8 +121,42 @@ geoguessr-client/
 │               │   │   └── index.ts
 │               │   └── interfaces/
 │               │       ├── DrawingToolbarProps.ts
-│               │       ├── DrawingToolConfig.ts        # includes icon: ReactNode field
+│               │       ├── DrawingToolConfig.ts
 │               │       └── index.ts
+│               │
+│               ├── ResultsDrawer/
+│               │   ├── ResultsDrawer.tsx
+│               │   ├── ResultsDrawer.style.ts
+│               │   ├── index.ts
+│               │   └── interfaces/
+│               │       ├── ResultsDrawerProps.ts
+│               │       └── index.ts
+│               │
+│               ├── UploadModal/
+│               │   ├── UploadModal.tsx
+│               │   ├── UploadModal.type.ts            # Zone, ImageType
+│               │   ├── index.ts
+│               │   ├── components/
+│               │   │   ├── DropZone/
+│               │   │   │   ├── DropZone.tsx
+│               │   │   │   ├── DropZone.style.ts
+│               │   │   │   ├── DropZone.type.ts
+│               │   │   │   └── index.ts
+│               │   │   └── ImageCropper/
+│               │   │       ├── ImageCropper.tsx
+│               │   │       ├── ImageCropper.style.ts
+│               │   │       ├── ImageCropper.type.ts
+│               │   │       └── index.ts
+│               │   ├── hooks/
+│               │   │   ├── useImageUpload.ts
+│               │   │   ├── useImageUpload.type.ts     # UploadStatus, UseImageUploadReturn
+│               │   │   ├── useUploadModalUrlSync.ts
+│               │   │   └── useUploadModalUrlSync.type.ts
+│               │   ├── interfaces/
+│               │   │   ├── UploadModalProps.ts
+│               │   │   └── index.ts
+│               │   └── utils/
+│               │       └── cropImage.ts
 │               │
 │               └── MapView/
 │                   ├── MapView.tsx
@@ -110,14 +165,17 @@ geoguessr-client/
 │                   ├── interfaces/
 │                   │   ├── MapViewProps.ts
 │                   │   └── index.ts
-│                   ├── hooks/               # Hooks local to MapView
+│                   ├── hooks/
 │                   │   ├── useMapUrlSync.ts
+│                   │   ├── useMapUrlSync.type.ts
 │                   │   ├── useDrawingControl.ts
 │                   │   └── index.ts
 │                   └── controllers/         # Headless react-leaflet controllers
 │                       ├── DrawingControlManager.tsx
 │                       ├── FlyToController.tsx
 │                       ├── MapEventHandler.tsx
+│                       ├── ResultDetailPopup.tsx
+│                       ├── SearchMarker.tsx
 │                       ├── index.ts
 │                       ├── interfaces/      # Shared controller prop interfaces
 │                       │   ├── DrawingControlManagerProps.ts
@@ -164,7 +222,12 @@ geoguessr-client/
 | `src/utils/` | Utility used in **2+ files** |
 | `src/interfaces/` | Interface used in **2+ files** |
 | `src/constants/` | Constant used in **2+ files** |
+| `src/services/` | Service/API layer used across the app |
 | `pages/X/components/` | Component only used in page X |
+| `pages/X/hooks/` | Hook only used in page X |
+| `pages/X/constants/` | Constants shared across page X's components |
 | `pages/X/components/Y/hooks/` | Hook only used in component Y |
 | `pages/X/components/Y/interfaces/` | Interface only used in component Y |
 | `pages/X/components/Y/constants/` | Constants only used in component Y |
+| `pages/X/components/Y/utils/` | Utility only used in component Y |
+| `pages/X/components/Y/components/` | Sub-component only used in component Y |
