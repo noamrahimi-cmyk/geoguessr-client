@@ -1,5 +1,5 @@
 // React
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 // React Router
 import { useSearchParams } from 'react-router-dom';
@@ -113,7 +113,8 @@ export const MapPage = () => {
         next.delete(QUERY_PARAMS.BROWSE.TO);
         next.set(QUERY_PARAMS.UPLOAD.MODAL, 'true');
         !next.get(QUERY_PARAMS.UPLOAD.ZONE) && next.set(QUERY_PARAMS.UPLOAD.ZONE, 'A');
-        !next.get(QUERY_PARAMS.UPLOAD.IMAGE_TYPE) && next.set(QUERY_PARAMS.UPLOAD.IMAGE_TYPE, 'Example A');
+        !next.get(QUERY_PARAMS.UPLOAD.IMAGE_TYPE) &&
+          next.set(QUERY_PARAMS.UPLOAD.IMAGE_TYPE, 'Example A');
         return next;
       });
     },

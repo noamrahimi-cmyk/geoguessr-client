@@ -4,3 +4,5 @@ export {
   geoCoordinatesToUtmString,
   parseCoordinates,
 } from './coordinate';
+export { parseMapUrlState, buildMapUrlParams } from './url.utils';
+export { coordsMatch } from './coordinate';
