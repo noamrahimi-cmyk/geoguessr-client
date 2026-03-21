@@ -68,20 +68,17 @@ export const MapPage = () => {
   const { results, isLoading, drawerOpen, selectedResult, openDrawer, closeDrawer, selectResult } =
     useResultsSync(mapState.lat, mapState.lng);
 
-  const handleSearch = useCallback((coordinates: Coordinates) => {
+  const handleSearch = (coordinates: Coordinates) => {
     setSearchTarget(coordinates);
-  }, []);
+  };
 
-  const handleToolChange = useCallback(
-    (tool: DrawingTool) => {
-      setActiveTool(tool);
-    },
-    [setActiveTool],
-  );
+  const handleToolChange = (tool: DrawingTool) => {
+    setActiveTool(tool);
+  };
 
-  const handleCancelTool = useCallback(() => {
+  const handleCancelTool = () => {
     setActiveTool('none');
-  }, [setActiveTool]);
+  };
 
   const handleResults = useCallback(
     (data: ResultItem[], s3Url: string) => {
@@ -116,7 +113,8 @@ export const MapPage = () => {
         next.delete(QUERY_PARAMS.BROWSE.TO);
         next.set(QUERY_PARAMS.UPLOAD.MODAL, 'true');
         !next.get(QUERY_PARAMS.UPLOAD.ZONE) && next.set(QUERY_PARAMS.UPLOAD.ZONE, 'A');
-        !next.get(QUERY_PARAMS.UPLOAD.IMAGE_TYPE) && next.set(QUERY_PARAMS.UPLOAD.IMAGE_TYPE, 'Example A');
+        !next.get(QUERY_PARAMS.UPLOAD.IMAGE_TYPE) &&
+          next.set(QUERY_PARAMS.UPLOAD.IMAGE_TYPE, 'Example A');
         return next;
       });
     },

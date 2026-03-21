@@ -1,5 +1,8 @@
 // React
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
+
+// Hooks
+import { useLogger } from '@/hooks';
 
 // MUI Icons
 import { Clear as ClearIcon } from '@mui/icons-material';
@@ -22,42 +25,39 @@ import {
 } from './CoordinateSearchBar.style';
 
 export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  const { log } = useLogger();
 
-  const handleSearch = useCallback(() => {
+  const handleSearch = () => {
+    log('search', `Coordinates: ${inputValue}`, 'received');
+
     const trimmed = inputValue.trim();
     if (!trimmed) {
       setError('Please enter coordinates.');
-      return;
-    }
-
-    const coordinates = parseCoordinates(trimmed);
-    if (!coordinates) {
-      setError(
-        'Invalid format. Try: "31.25, 34.79" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
-      );
-      return;
-    }
-
-    setError(null);
-    onSearch(coordinates);
-  }, [inputValue, onSearch]);
-
-  const handleKeyDown = useCallback(
-    (event: React.KeyboardEvent) => {
-      event.key === 'Enter' && handleSearch();
-      if (event.key === 'Escape') {
-        handleClear();
+    } else {
+      const coordinates = parseCoordinates(trimmed);
+      if (!coordinates) {
+        // TODO: check if need to change to 34°47\'29"E 31°15\'10"N instead of 31°15\'10"N 34°47\'29"E
+        setError(
+          'Invalid format. Try: "34.79, 31.25" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
+        );
+      } else {
+        setError(null);
+        onSearch(coordinates);
       }
-    },
-    [handleSearch],
-  );
+    }
+  };
 
-  const handleClear = useCallback(() => {
+  const handleClear = () => {
     setInputValue('');
     setError(null);
-  }, []);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    event.key === 'Enter' && handleSearch();
+    event.key === 'Escape' && handleClear();
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
@@ -71,11 +71,10 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
         <SearchInput
           variant="outlined"
-          placeholder="Geo, DMS or UTM… (e.g. 31.25, 34.79)"
+          placeholder="Geo, DMS or UTM… (e.g. 34.79, 31.25)"
           value={inputValue}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          inputProps={{ 'aria-label': 'coordinate search' }}
           size="small"
         />
 

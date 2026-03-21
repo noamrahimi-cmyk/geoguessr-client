@@ -1,5 +1,5 @@
 // React
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Local Contexts
 import { AuthContext } from './auth.context';
@@ -64,23 +64,20 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   }, []);
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
+  const login = async (credentials: LoginCredentials) => {
     const { token, user } = await mockLogin(credentials);
     localStorage.setItem(AUTH_TOKEN_KEY, token);
     localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
     setAuthState({ user, token, isAuthenticated: true, isLoading: false });
-  }, []);
+  };
 
-  const logout = useCallback(() => {
+  const logout = () => {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(AUTH_USER_KEY);
     setAuthState({ user: null, token: null, isAuthenticated: false, isLoading: false });
-  }, []);
+  };
 
-  const value = useMemo<AuthContextValue>(
-    () => ({ ...authState, login, logout }),
-    [authState, login, logout],
-  );
+  const value: AuthContextValue = { ...authState, login, logout };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

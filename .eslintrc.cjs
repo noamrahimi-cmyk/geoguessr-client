@@ -53,6 +53,7 @@ module.exports = {
     'unused-imports/no-unused-imports': 'error',
 
     /* General */
+    '@typescript-eslint/no-unused-expressions': ['error', { allowShortCircuit: true }],
     'no-console': ['warn', { allow: ['warn', 'error'] }],
     'no-debugger': 'error',
     'prefer-const': 'error',

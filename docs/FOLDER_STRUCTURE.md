@@ -1,7 +1,7 @@
 # Folder Structure
 
 ```
-front/
+geoguessr-client/
 ├── .vscode/
 │   └── settings.json             # Format on save, rulers, TypeScript SDK
 ├── docs/                         # Internal documentation (this folder)
@@ -30,14 +30,19 @@ front/
 │   │   └── index.ts              # Barrel export
 │   │
 │   ├── utils/                    # Pure utility functions
-│   │   ├── coordinate.utils.ts   # Geo decimal parsing, validation, coordsMatch
-│   │   ├── coordinate.dms.utils.ts   # DMS format parser
-│   │   ├── coordinate.utm.utils.ts   # UTM format parser (proj4)
-│   │   ├── coordinate.parser.utils.ts  # Strategy coordinator (public entry point)
-│   │   ├── coordinate.parser.type.ts   # CoordinateParser type alias
-│   │   ├── coordinate.format.utils.ts  # DMS/UTM formatters
 │   │   ├── url.utils.ts          # URL search param helpers
-│   │   └── index.ts              # Barrel export
+│   │   ├── index.ts              # Barrel export
+│   │   └── coordinate/           # All coordinate utilities
+│   │       ├── CoordinateConverter.ts     # Public entry point: parseCoordinates()
+│   │       ├── CoordinateParsers.ts       # One function per format (DMS, DDM, Geo, UTM)
+│   │       ├── RegexBuilderCoordinates.ts # Fluent regex builder class
+│   │       ├── coordinate.format.utils.ts # Formatters: Geo → display string
+│   │       ├── index.ts                   # Barrel export
+│   │       ├── constants/
+│   │       │   ├── coordinate.constants.ts  # PARSERS ordered array
+│   │       │   └── index.ts
+│   │       └── interfaces/
+│   │           └── coordinate.interfaces.ts # CoordinateParseProps interface
 │   │
 │   ├── services/                 # API service layer
 │   │   └── upload.service.ts     # upload + submit (currently mocked)
@@ -172,14 +177,32 @@ front/
 │                       ├── ResultDetailPopup.tsx
 │                       ├── SearchMarker.tsx
 │                       ├── index.ts
-│                       └── interfaces/
-│                           ├── DrawingControlManagerProps.ts
-│                           ├── FlyToControllerProps.ts
-│                           ├── MapEventHandlerProps.ts
-│                           ├── ResultDetailPopupProps.ts
-│                           ├── SearchMarkerProps.ts
-│                           └── index.ts
-
+│                       ├── interfaces/      # Shared controller prop interfaces
+│                       │   ├── DrawingControlManagerProps.ts
+│                       │   ├── FlyToControllerProps.ts
+│                       │   ├── MapEventHandlerProps.ts
+│                       │   ├── SearchMarkerProps.ts
+│                       │   └── index.ts
+│                       └── SearchMarker/    # Marker + popup for search results
+│                           ├── SearchMarker.tsx
+│                           ├── index.ts
+│                           ├── constants/
+│                           │   ├── searchMarker.constants.ts  # COPY_COORDINATES config
+│                           │   └── index.ts
+│                           ├── interfaces/
+│                           │   ├── SearchMarkerProps.ts
+│                           │   └── index.ts
+│                           └── components/
+│                               ├── index.ts
+│                               └── CopyCoordinatesComponent/
+│                                   ├── CopyCoordinatesComponent.tsx
+│                                   ├── index.ts
+│                                   ├── constants/
+│                                   │   ├── copyCoordinates.constants.ts  # COPY_FEEDBACK_DURATION
+│                                   │   └── index.ts
+│                                   └── interfaces/
+│                                       └── CopyCoordinatesComponentProps.ts
+│
 ├── index.html
 ├── package.json
 ├── vite.config.ts

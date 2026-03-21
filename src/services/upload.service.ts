@@ -9,32 +9,18 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * Replace the internals with a real fetch/axios call when the API is ready.
  */
 export const uploadService = {
-  async upload(file: File | Blob): Promise<string> {
-    const fileName = file instanceof File ? file.name : 'cropped-image.jpg';
-
-    console.log('[Upload API] Sending:', {
-      fileName,
-      sizeKB: `${(file.size / 1024).toFixed(1)} KB`,
-    });
-
+  async upload(_file: File | Blob): Promise<string> {
     await delay(1500);
 
     // Use picsum with a time-based seed so each upload returns a visually different image
-    const seed = Date.now();
-    const url = `https://picsum.photos/seed/${seed}/900/600`;
-
-    console.log('[Upload API] Received:', { url });
-
-    return url;
+    return `https://picsum.photos/seed/${Date.now}/900/600`;
   },
 
-  async submit(s3Url: string, zone: string, imageType: string): Promise<ResultItem[]> {
-    console.log('[Submit API] Sending:', { s3Url, zone, imageType });
-
+  async submit(_s3Url: string, _zone: string, _imageType: string): Promise<ResultItem[]> {
     await delay(500);
 
     // Mock response — replace with real API call when ready
-    const results: ResultItem[] = [
+    return [
       {
         stars: 3,
         coordinates: ['31.7683', '35.2137'],
@@ -54,9 +40,5 @@ export const uploadService = {
         dateTaken: '2023-11-22',
       },
     ];
-
-    console.log('[Submit API] Done, received', results.length, 'results');
-
-    return results;
   },
 };

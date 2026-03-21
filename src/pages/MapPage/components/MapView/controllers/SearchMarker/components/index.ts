@@ -1,0 +1,1 @@
+export { CopyCoordinatesComponent } from './CopyCoordinatesComponent';
