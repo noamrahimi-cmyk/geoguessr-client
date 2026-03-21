@@ -1,6 +1,3 @@
-// React
-import { useCallback } from 'react';
-
 // MUI
 import { Tooltip } from '@mui/material';
 
@@ -21,12 +18,9 @@ import { Container, ToolButton, ToolDivider, ToolPaper } from './DrawingToolbar.
  * Clicking the active tool deactivates it (toggles back to 'none').
  */
 export const DrawingToolbar = ({ activeTool, onToolChange }: DrawingToolbarProps) => {
-  const handleToolClick = useCallback(
-    (toolId: DrawingTool) => {
-      onToolChange(activeTool === toolId ? 'none' : toolId);
-    },
-    [activeTool, onToolChange],
-  );
+  const handleToolClick = (toolId: DrawingTool) => {
+    onToolChange(activeTool === toolId ? 'none' : toolId);
+  };
 
   return (
     <Container>

@@ -1,6 +1,3 @@
-// React
-import { useCallback } from 'react';
-
 // React Leaflet
 import { MapContainer, TileLayer } from 'react-leaflet';
 
@@ -35,12 +32,9 @@ import { MapContainerBox } from './MapView.style';
 export const MapView = ({ searchTarget }: MapViewProps) => {
   const { mapState, updatePosition, setActiveTool } = useMapUrlSync();
 
-  const handleDrawComplete = useCallback(
-    (tool: DrawingTool) => {
-      setActiveTool(tool);
-    },
-    [setActiveTool],
-  );
+  const handleDrawComplete = (tool: DrawingTool) => {
+    setActiveTool(tool);
+  };
 
   return (
     <MapContainerBox>

@@ -26,6 +26,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
   const [error, setError] = useState<string | null>(null);
 
   const handleSearch = () => {
+    console.log(`searching coordinates: ${inputValue}`);
     const trimmed = inputValue.trim();
     if (!trimmed) {
       setError('Please enter coordinates.');
@@ -34,8 +35,9 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
     const coordinates = parseCoordinates(trimmed);
     if (!coordinates) {
+      // TODO: check if need to change to 34°47\'29"E 31°15\'10"N instead of 31°15\'10"N 34°47\'29"E
       setError(
-        'Invalid format. Try: "31.25, 34.79" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
+        'Invalid format. Try: "34.79, 31.25" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
       );
     } else {
       setError(null);
@@ -65,7 +67,7 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
         <SearchInput
           variant="outlined"
-          placeholder="Geo, DMS or UTM… (e.g. 31.25, 34.79)"
+          placeholder="Geo, DMS or UTM… (e.g. 34.79, 31.25)"
           value={inputValue}
           onChange={handleChange}
           onKeyDown={handleKeyDown}

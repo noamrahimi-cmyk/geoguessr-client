@@ -8,7 +8,7 @@
  * Call .build() to obtain the final RegExp, anchored with ^ and $ and
  * compiled with the case-insensitive flag.
  */
-export class RegexBuilder {
+export class RegexBuilderCoordinates {
   private pattern = '';
 
   // ---------------------------------------------------------------------------

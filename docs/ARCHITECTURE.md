@@ -4,13 +4,14 @@
 
 | Concern | Library |
 |---|---|
-| UI Framework | React 18 + TypeScript |
-| Build Tool | Vite 5 |
+| UI Framework | React 19 + TypeScript |
+| Build Tool | Vite 7 |
 | Styling | MUI v6 + Emotion |
 | Routing | React Router v6 |
 | Server State | TanStack React Query v5 |
 | Map | Leaflet + react-leaflet v4 |
 | Drawing Tools | leaflet-draw |
+| React Compiler | babel-plugin-react-compiler |
 | Linting | ESLint 8 (strict) |
 | Formatting | Prettier |
 
@@ -77,7 +78,19 @@ These are publicly available without authentication for standard usage. Labels a
 
 ---
 
-### 6. React Query
+### 6. React Compiler
+
+The project uses `babel-plugin-react-compiler` (React Forget), integrated via `@vitejs/plugin-react`'s Babel pipeline in [vite.config.ts](../vite.config.ts):
+
+```ts
+plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } })]
+```
+
+The compiler automatically memoizes components, functions, and values at build time — making manual `useCallback` and `useMemo` calls unnecessary. As a result, neither hook is used anywhere in the codebase. Plain functions and variables are written instead, and the compiler applies the equivalent optimizations automatically.
+
+---
+
+### 7. React Query
 
 React Query is configured globally but not yet used for fetching. It is in place for when real API integrations begin. The `queryClient` is initialized in `main.tsx` with sensible defaults (5-minute stale time, 1 retry).
 

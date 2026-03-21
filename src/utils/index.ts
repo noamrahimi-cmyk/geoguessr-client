@@ -1,4 +1,7 @@
-export { isValidLatitude, isValidLongitude, formatCoordinates } from './coordinate.utils';
-export { parseCoordinates } from './CoordinateConverter';
-export { formatDmsCoordinates, formatUtmCoordinates } from './coordinate.format.utils';
+export {
+  geoCoordinatesToDmsString,
+  geoCoordinatesToGeoString,
+  geoCoordinatesToUtmString,
+  parseCoordinates,
+} from './coordinate';
 export { parseMapUrlState, buildMapUrlParams } from './url.utils';

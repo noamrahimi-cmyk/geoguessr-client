@@ -1,5 +1,5 @@
 // React
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 // MUI
 import { Tooltip } from '@mui/material';
@@ -36,16 +36,13 @@ export const MapPage = () => {
     setSearchTarget(coordinates);
   };
 
-  const handleToolChange = useCallback(
-    (tool: DrawingTool) => {
-      setActiveTool(tool);
-    },
-    [setActiveTool],
-  );
+  const handleToolChange = (tool: DrawingTool) => {
+    setActiveTool(tool);
+  };
 
-  const handleCancelTool = useCallback(() => {
+  const handleCancelTool = () => {
     setActiveTool('none');
-  }, [setActiveTool]);
+  };
 
   return (
     <Root>

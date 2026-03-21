@@ -214,6 +214,34 @@ import { CoordinateSearchBar, DrawingToolbar, MapView, useMapUrlSync } from './c
 
 ---
 
+## React Compiler — No useCallback or useMemo
+
+The project uses the React Compiler (`babel-plugin-react-compiler`). The compiler automatically infers and applies memoization at build time, making manual `useCallback` and `useMemo` calls redundant and noisy.
+
+**Do not use `useCallback` or `useMemo` anywhere in the codebase.** Write plain functions and variables instead:
+
+```ts
+// ✅ Correct — compiler handles memoization
+const handleClick = () => {
+  doSomething();
+};
+
+// ❌ Wrong — manual memoization is unnecessary with the React Compiler
+const handleClick = useCallback(() => {
+  doSomething();
+}, []);
+```
+
+```ts
+// ✅ Correct
+const value: SomeType = { ...state, doA, doB };
+
+// ❌ Wrong
+const value = useMemo<SomeType>(() => ({ ...state, doA, doB }), [state, doA, doB]);
+```
+
+---
+
 ## ESLint Rules (Strict)
 
 | Rule | Level | Purpose |
@@ -276,7 +304,7 @@ Within each group, `@/` (global) imports come before `./` (local) imports.
 
 ```tsx
 // React
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 // React Router
 import { useNavigate } from 'react-router-dom';

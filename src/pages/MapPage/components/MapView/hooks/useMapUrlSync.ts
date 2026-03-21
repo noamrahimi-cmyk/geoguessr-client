@@ -1,6 +1,3 @@
-// React
-import { useCallback } from 'react';
-
 // React Router
 import { useSearchParams } from 'react-router-dom';
 
@@ -25,25 +22,19 @@ export const useMapUrlSync = (): UseMapUrlSyncReturn => {
 
   const mapState = parseMapUrlState(searchParams);
 
-  const updatePosition = useCallback(
-    (lat: number, lng: number, zoom: number) => {
-      setSearchParams(
-        (prev) => buildMapUrlParams(prev, { lat, lng, zoom }),
-        { replace: true },
-      );
-    },
-    [setSearchParams],
-  );
+  const updatePosition = (lat: number, lng: number, zoom: number) => {
+    setSearchParams(
+      (prev) => buildMapUrlParams(prev, { lat, lng, zoom }),
+      { replace: true },
+    );
+  };
 
-  const setActiveTool = useCallback(
-    (tool: DrawingTool) => {
-      setSearchParams(
-        (prev) => buildMapUrlParams(prev, { tool }),
-        { replace: true },
-      );
-    },
-    [setSearchParams],
-  );
+  const setActiveTool = (tool: DrawingTool) => {
+    setSearchParams(
+      (prev) => buildMapUrlParams(prev, { tool }),
+      { replace: true },
+    );
+  };
 
   return { mapState, updatePosition, setActiveTool };
 };
