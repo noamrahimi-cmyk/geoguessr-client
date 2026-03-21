@@ -7,9 +7,9 @@
 | UI Framework | React 19 + TypeScript |
 | Build Tool | Vite 7 |
 | Styling | MUI v6 + Emotion |
-| Routing | React Router v6 |
+| Routing | React Router v7 |
 | Server State | TanStack React Query v5 |
-| Map | Leaflet + react-leaflet v4 |
+| Map | Leaflet + react-leaflet v5 |
 | Drawing Tools | leaflet-draw |
 | React Compiler | babel-plugin-react-compiler |
 | Linting | ESLint 8 (strict) |
@@ -39,11 +39,12 @@ Map position (`lat`, `lng`, `zoom`) and the active drawing tool are stored in UR
 
 ### 2. Headless Controller Components
 
-react-leaflet's `useMap()` and `useMapEvents()` hooks can only be called inside a `<MapContainer>`. To keep the map component clean, we extract side-effect logic into small render-null "controller" components:
+react-leaflet's `useMap()` and `useMapEvents()` hooks can only be called inside a `<MapContainer>`. To keep the map component clean, we extract side-effect logic into controller components in the `controllers/` folder:
 
-- `MapEventHandler` — listens to map move/zoom and writes to URL.
-- `FlyToController` — reacts to coordinate search results and calls `map.flyTo()`.
-- `DrawingControlManager` — bridges URL tool state to leaflet-draw handlers.
+- `MapEventHandler` — render-null; listens to map move/zoom and writes to URL.
+- `FlyToController` — render-null; reacts to coordinate search results and calls `map.flyTo()`.
+- `DrawingControlManager` — render-null; bridges URL tool state to leaflet-draw handlers.
+- `SearchMarker` — renders a Leaflet `<Marker>` + `<Popup>` at the search result location; must be inside `<MapContainer>` but does render visible UI.
 
 This pattern keeps `MapView.tsx` declarative and free of direct Leaflet imperative calls.
 

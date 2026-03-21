@@ -9,21 +9,22 @@ converted internally to decimal latitude/longitude (the format used everywhere e
 
 ### 1. Geo — Decimal Degrees
 
-The standard format. Latitude and longitude as signed decimal numbers.
+The standard format. Longitude and latitude as signed decimal numbers, separated by a comma or
+whitespace. The **first value is longitude, the second is latitude**.
 
 | Field     | Range        |
 | --------- | ------------ |
-| Latitude  | −90 to +90   |
 | Longitude | −180 to +180 |
+| Latitude  | −90 to +90   |
 
 **Examples:**
 
 ```
-31.252973, 34.791462
-32.0853 34.7818
+34.791462, 31.252973
+34.7818 32.0853
 ```
 
-Separator between lat and lng may be a comma or whitespace.
+Separator between lng and lat may be a comma or whitespace.
 
 ---
 
@@ -103,13 +104,13 @@ Coordinates outside the valid UTM latitude range (−80° to 84°) are not suppo
 In addition to parsing (input → Geo), the system also supports formatting (Geo → display string).
 These functions are used by the search result marker popup.
 
-| Function                                | Output example               |
-| --------------------------------------- | ---------------------------- |
-| `formatCoordinates(coords, precision?)` | `31.252973, 34.791462`       |
-| `formatDmsCoordinates(coords)`          | `31°15'10.7"N 34°47'29.26"E` |
-| `formatUtmCoordinates(coords)`          | `36R 668890 3451234`         |
+| Function | Output example |
+| -------- | -------------- |
+| `geoCoordinatesToGeoString(coords, precision?)` | `34.791462 31.252973` |
+| `geoCoordinatesToDmsString(coords, precision?)` | `31°15'10.7"N 34°47'29.26"E` |
+| `geoCoordinatesToUtmString(coords)` | `36R 668890 3451234` |
 
-`formatUtmCoordinates` returns `null` for latitudes outside the UTM valid range.
+`geoCoordinatesToUtmString` returns `null` for latitudes outside the UTM valid range.
 
 ---
 
@@ -118,23 +119,25 @@ These functions are used by the search result marker popup.
 ```
 CoordinateSearchBar
     │
-    └── parseCoordinates(input)               ← CoordinateConverter.ts
-            │                                   (PARSERS array, first-match wins)
-            ├── fromMinutesSeconds()           ← CoordinateParsers.ts  (DMS)
-            ├── fromDecimalMinutes()           ← CoordinateParsers.ts
-            ├── fromUtm()                      ← CoordinateParsers.ts  (uses `utm` library)
-            └── fromDecimalDegrees()           ← CoordinateParsers.ts
+    └── parseCoordinates(input)                   ← CoordinateConverter.ts
+            │                                       (PARSERS array, first-match wins)
+            ├── dmsStringToGeoCoordinates()        ← CoordinateParsers.ts  (DMS)
+            ├── ddmStringToGeoCoordinates()        ← CoordinateParsers.ts  (DDM)
+            ├── geoStringToGeoCoordinates()        ← CoordinateParsers.ts  (Geo decimal)
+            └── utmStringToGeoCoordinates()        ← CoordinateParsers.ts  (uses `utm` library)
 
         Each parser builds its own detection + extraction regex via:
-            └── RegexBuilder                  ← RegexBuilder.ts  (fluent builder)
+            └── RegexBuilderCoordinates            ← RegexBuilderCoordinates.ts  (fluent builder)
 
 SearchMarker (popup)
     │
-    ├── formatCoordinates()                    ← coordinate.utils.ts
-    ├── formatDmsCoordinates()                 ← coordinate.format.utils.ts
-    └── formatUtmCoordinates()                 ← coordinate.format.utils.ts
+    └── CopyCoordinatesComponent (one row per format)
             │
-            └── fromLatLon(lat, lng)           ← `utm` library
+            ├── geoCoordinatesToDmsString()        ← coordinate.format.utils.ts
+            ├── geoCoordinatesToGeoString()        ← coordinate.format.utils.ts
+            └── geoCoordinatesToUtmString()        ← coordinate.format.utils.ts
+                    │
+                    └── fromLatLon(lat, lng)       ← `utm` library
 ```
 
 `parseCoordinates` is the **public entry point** exported from `@/utils`.
@@ -145,20 +148,24 @@ interface), so nothing else in the system needs to know which format was used.
 ### Parser ordering
 
 DMS is tried before Decimal-Minutes because both start with a degree symbol. The most specific
-format is always tested first to avoid false matches.
+format is always tested first to avoid false matches. UTM is tried last since its numeric pattern
+is the least specific.
 
-### RegexBuilder
+The order is defined in `coordinate/constants/coordinate.constants.ts` as the `PARSERS` array.
 
-`RegexBuilder` provides a fluent API for constructing coordinate-matching regular expressions.
-Each method that represents a data field (numbers, hemisphere letters) wraps its pattern in a
-**capture group** so parsers can extract values by index. Structural methods (degree symbols,
-separators) are non-capturing. All built regexes are anchored (`^…$`) and case-insensitive.
+### RegexBuilderCoordinates
+
+`RegexBuilderCoordinates` (in `RegexBuilderCoordinates.ts`) provides a fluent API for constructing
+coordinate-matching regular expressions. Each method that represents a data field (numbers,
+hemisphere letters) wraps its pattern in a **capture group** so parsers can extract values by
+index. Structural methods (degree symbols, separators) are non-capturing. All built regexes are
+anchored (`^…$`) and case-insensitive.
 
 ### Validation
 
-- `isValidLatitude` and `isValidLongitude` (from `coordinate.utils.ts`) are shared by all parsers
-  and are the single source of truth for range checks.
-- Each parser returns `null` for any input that does not match its format.
+Each parser performs its own range validation using a private `isValidLatitudeAndLongitude` helper
+defined in `CoordinateParsers.ts`. Each parser returns `null` for any input that does not match
+its format or fails the range check.
 
 ### `utm` Library
 
@@ -175,43 +182,58 @@ When the user searches for any valid coordinate, the map:
 
 1. **Flies** smoothly to the location (`FlyToController`)
 2. **Places a marker** at the exact location (`SearchMarker`)
-3. **Clicking the marker** opens a popup showing the coordinates in all three formats,
-   each with a copy-to-clipboard button
+3. **Clicking the marker** opens a popup showing the coordinates in DMS, Geo, and UTM formats,
+   each with a copy-to-clipboard button (`CopyCoordinatesComponent`)
 
 A new search replaces the previous marker. The marker is stored in `MapPage` component state
 (`searchTarget: Coordinates | null`) and is not persisted to the URL.
+
+The list of displayed formats and their formatter functions is configured in
+`SearchMarker/constants/searchMarker.constants.ts` as the `COPY_COORDINATES` array — making it
+easy to add or reorder formats without touching the component itself.
 
 ---
 
 ## How to Add a New Format
 
-1. **Add a parser function** to `src/utils/CoordinateParsers.ts`:
-   - Build the detection+extraction regex via `RegexBuilder`.
+1. **Add a parser function** to `src/utils/coordinate/CoordinateParsers.ts`:
+   - Build the detection+extraction regex via `new RegexBuilderCoordinates()`.
    - Return `Coordinates | null` (`null` means format not matched — never throw).
-   - Use `isValidLatitude` / `isValidLongitude` for range validation.
+   - Use the local `isValidLatitudeAndLongitude` for range validation.
+   - Name the function `<format>StringToGeoCoordinates` (e.g. `ddmStringToGeoCoordinates`).
 
-2. **Register** the parser in `src/utils/CoordinateConverter.ts`:
+2. **Register** the parser in `src/utils/coordinate/constants/coordinate.constants.ts`:
 
    ```ts
-   import { fromMyFormat } from './CoordinateParsers';
+   import { myFormatStringToGeoCoordinates } from '../CoordinateParsers';
 
-   const PARSERS = [
-     fromMinutesSeconds,
-     fromDecimalMinutes,
-     fromUtm,
-     fromMyFormat, // ← add here (most-specific first)
-     fromDecimalDegrees,
+   export const PARSERS: CoordinateParseProps[] = [
+     dmsStringToGeoCoordinates,   // DMS (must come before DDM)
+     ddmStringToGeoCoordinates,   // DDM
+     geoStringToGeoCoordinates,   // Geo decimal
+     myFormatStringToGeoCoordinates, // ← add here (most-specific first)
+     utmStringToGeoCoordinates,   // UTM
    ];
    ```
 
-3. **(Optional) Create a formatter** in `coordinate.format.utils.ts`:
-   Export `formatMyFormatCoordinates(coords: Coordinates): string | null`.
-   Add it to `SearchMarker.tsx` to display the format in the copy popup.
+3. **(Optional) Create a formatter** in `src/utils/coordinate/coordinate.format.utils.ts`:
+   Export `geoCoordinatesToMyFormatString(coords: Coordinates): string | null`.
 
-4. **Update the search bar** placeholder/error message in `CoordinateSearchBar.tsx`
+4. **Register the formatter** in `SearchMarker/constants/searchMarker.constants.ts`:
+
+   ```ts
+   import { geoCoordinatesToMyFormatString } from '@/utils';
+
+   export const COPY_COORDINATES = [
+     { labelText: 'DMS', valueFunc: geoCoordinatesToDmsString },
+     { labelText: 'Geo', valueFunc: geoCoordinatesToGeoString },
+     { labelText: 'UTM', valueFunc: geoCoordinatesToUtmString },
+     { labelText: 'MyFormat', valueFunc: geoCoordinatesToMyFormatString }, // ← add here
+   ];
+   ```
+
+5. **Update the search bar** placeholder/error message in `CoordinateSearchBar.tsx`
    to mention the new format.
-
-5. **Write tests** in `src/utils/__tests__/CoordinateParsers.test.ts`.
 
 6. **Document** the new format in this file.
 
