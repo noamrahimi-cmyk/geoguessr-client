@@ -27,21 +27,21 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
 
   const handleSearch = () => {
     console.log(`[Searching Coordinates] Received: ${inputValue}`);
+
     const trimmed = inputValue.trim();
     if (!trimmed) {
       setError('Please enter coordinates.');
-      return;
-    }
-
-    const coordinates = parseCoordinates(trimmed);
-    if (!coordinates) {
-      // TODO: check if need to change to 34°47\'29"E 31°15\'10"N instead of 31°15\'10"N 34°47\'29"E
-      setError(
-        'Invalid format. Try: "34.79, 31.25" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
-      );
     } else {
-      setError(null);
-      onSearch(coordinates);
+      const coordinates = parseCoordinates(trimmed);
+      if (!coordinates) {
+        // TODO: check if need to change to 34°47\'29"E 31°15\'10"N instead of 31°15\'10"N 34°47\'29"E
+        setError(
+          'Invalid format. Try: "34.79, 31.25" · "31°15\'10"N 34°47\'29"E" · "36N 668000 3450000"',
+        );
+      } else {
+        setError(null);
+        onSearch(coordinates);
+      }
     }
   };
 
@@ -51,8 +51,8 @@ export const CoordinateSearchBar = ({ onSearch }: CoordinateSearchBarProps) => {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') handleSearch();
-    if (event.key === 'Escape') handleClear();
+    event.key === 'Enter' && handleSearch();
+    event.key === 'Escape' && handleClear();
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
