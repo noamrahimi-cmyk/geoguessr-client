@@ -8,13 +8,11 @@ import {
   MapEventHandler,
   ResultDetailPopup,
   SearchMarker,
+  ShapeRestoreController,
 } from './controllers';
 
 // Local Hooks
 import { useMapUrlSync } from './hooks';
-
-// Interfaces
-import { DrawingTool } from '@/interfaces';
 
 // Local Interfaces
 import { MapViewProps } from './interfaces';
@@ -28,14 +26,10 @@ import { MapContainerBox } from './MapView.style';
 /**
  * Core map component.
  * Renders a full-screen Leaflet map with satellite tiles, URL state sync,
- * coordinate fly-to, search marker, and drawing tool integration.
+ * coordinate fly-to, search marker, drawing tool integration, and shape restoration.
  */
-export const MapView = ({ searchTarget, selectedResult }: MapViewProps) => {
-  const { mapState, updatePosition, setActiveTool } = useMapUrlSync();
-
-  const handleDrawComplete = (tool: DrawingTool) => {
-    setActiveTool(tool);
-  };
+export const MapView = ({ searchTarget, selectedResult, onShapeCreated }: MapViewProps) => {
+  const { mapState, updatePosition } = useMapUrlSync();
 
   return (
     <MapContainerBox>
@@ -57,7 +51,10 @@ export const MapView = ({ searchTarget, selectedResult }: MapViewProps) => {
         {/* Headless controllers — must be inside MapContainer */}
         <MapEventHandler onPositionChange={updatePosition} />
         <FlyToController target={searchTarget} />
-        <DrawingControlManager activeTool={mapState.tool} onDrawComplete={handleDrawComplete} />
+        <DrawingControlManager activeTool={mapState.tool} onDrawComplete={onShapeCreated} />
+
+        {/* Restores and renders the active shape from URL state */}
+        <ShapeRestoreController />
 
         {/* Search result marker — replaced on each new search */}
         <SearchMarker target={searchTarget} />

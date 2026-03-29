@@ -18,19 +18,24 @@ geoguessr-client/
 │   │
 │   ├── interfaces/               # Shared TypeScript interfaces (used in 2+ files)
 │   │   ├── auth.interfaces.ts
+│   │   ├── filters.interfaces.ts  # FiltersPanelFilters
+│   │   ├── log.interfaces.ts
 │   │   ├── map.interfaces.ts
 │   │   ├── result.interfaces.ts
+│   │   ├── shape.interfaces.ts    # DrawnShapeUrl, ShapeCoordinate
 │   │   └── index.ts              # Barrel export
 │   │
 │   ├── constants/                # App-wide constants (used in 2+ files)
 │   │   ├── map.constants.ts      # Tile URLs, default center/zoom
-│   │   ├── routes.constants.ts   # Route path constants
+│   │   ├── routes.constants.ts   # Route path constants (/map, /filters, /login)
 │   │   ├── queryParams.constants.ts  # All URL search param key strings
 │   │   ├── coordinate.constants.ts   # COORD_TOLERANCE
+│   │   ├── filterOptions.constants.ts  # STAR_OPTIONS, IMAGE_TYPE_OPTIONS, ZONE_OPTIONS, MAX_STARS
 │   │   └── index.ts              # Barrel export
 │   │
 │   ├── utils/                    # Pure utility functions
 │   │   ├── url.utils.ts          # URL search param helpers
+│   │   ├── shape.utils.ts        # parseShapeFromUrl
 │   │   ├── index.ts              # Barrel export
 │   │   └── coordinate/           # All coordinate utilities
 │   │       ├── CoordinateConverter.ts     # Public entry point: parseCoordinates()
@@ -45,6 +50,8 @@ geoguessr-client/
 │   │           └── coordinate.interfaces.ts # CoordinateParseProps interface
 │   │
 │   ├── services/                 # API service layer
+│   │   ├── filters.service.ts    # POST shape + filters to backend (fire-and-forget)
+│   │   ├── log.service.ts        # Internal log transport (use useLogger, not directly)
 │   │   └── upload.service.ts     # upload + submit (currently mocked)
 │   │
 │   ├── contexts/                 # React Contexts
@@ -78,6 +85,45 @@ geoguessr-client/
 │       │   ├── Login.tsx
 │       │   ├── Login.style.ts    # styled() components for Login
 │       │   └── index.ts
+│       │
+│       ├── FiltersPage/
+│       │   ├── FiltersPage.tsx    # /filters route: map + FiltersPanel
+│       │   ├── FiltersPage.style.ts
+│       │   ├── index.ts
+│       │   └── components/
+│       │       ├── index.ts
+│       │       └── FiltersPanel/
+│       │           ├── FiltersPanel.tsx
+│       │           ├── FiltersPanel.style.ts
+│       │           ├── index.ts
+│       │           ├── components/
+│       │           │   ├── index.ts
+│       │           │   ├── DateRangeFilter/
+│       │           │   │   ├── DateRangeFilter.tsx
+│       │           │   │   ├── DateRangeFilter.style.ts
+│       │           │   │   ├── index.ts
+│       │           │   │   └── interfaces/
+│       │           │   │       ├── DateRangeFilterProps.ts
+│       │           │   │       └── index.ts
+│       │           │   ├── MultiSelectFilter/
+│       │           │   │   ├── MultiSelectFilter.tsx
+│       │           │   │   ├── MultiSelectFilter.style.ts
+│       │           │   │   ├── index.ts
+│       │           │   │   └── interfaces/
+│       │           │   │       ├── MultiSelectFilterProps.ts
+│       │           │   │       └── index.ts
+│       │           │   └── StarRatingOption/
+│       │           │       ├── StarRatingOption.tsx
+│       │           │       ├── index.ts
+│       │           │       └── interfaces/
+│       │           │           ├── StarRatingOptionProps.ts
+│       │           │           └── index.ts
+│       │           ├── hooks/
+│       │           │   ├── useFiltersUrlSync.ts
+│       │           │   └── useFiltersUrlSync.type.ts
+│       │           └── interfaces/
+│       │               ├── FiltersPanelProps.ts
+│       │               └── index.ts
 │       │
 │       └── MapPage/
 │           ├── MapPage.tsx        # Page orchestrator
@@ -176,6 +222,7 @@ geoguessr-client/
 │                       ├── MapEventHandler.tsx
 │                       ├── ResultDetailPopup.tsx
 │                       ├── SearchMarker.tsx
+│                       ├── ShapeRestoreController.tsx
 │                       ├── index.ts
 │                       ├── interfaces/      # Shared controller prop interfaces
 │                       │   ├── DrawingControlManagerProps.ts

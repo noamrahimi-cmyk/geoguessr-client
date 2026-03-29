@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 
 // React Router
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 // MUI
 import { Tooltip } from '@mui/material';
@@ -15,10 +15,10 @@ import { AddPhotoAlternate as PhotoIcon, FolderOpen as FolderOpenIcon } from '@m
 import { useAuth } from '@/hooks';
 
 // Interfaces
-import { Coordinates, DrawingTool, ResultItem } from '@/interfaces';
+import { Coordinates, DrawingTool, DrawnShapeUrl, ResultItem } from '@/interfaces';
 
 // Constants
-import { QUERY_PARAMS } from '@/constants';
+import { QUERY_PARAMS, ROUTES, STAR_OPTIONS, IMAGE_TYPE_OPTIONS, ZONE_OPTIONS } from '@/constants';
 
 // Local Hooks
 import { useResultsSync } from './hooks';
@@ -55,9 +55,13 @@ import {
  * Main map page.
  * Orchestrates the full-screen map, overlay controls, and global page state.
  * Map position, zoom, active tool, upload modal state, and results drawer are all synced with the URL.
+ *
+ * When the user finishes drawing a shape, navigates to /filters with the shape and
+ * default filter params embedded in the URL — a single atomic navigation.
  */
 export const MapPage = () => {
   const { logout } = useAuth();
+  const navigate = useNavigate();
   const { mapState, setActiveTool } = useMapUrlSync();
   const { openModal } = useUploadModalUrlSync();
   const { openModal: openBrowseModal } = useBrowseFilesUrlSync();
@@ -78,6 +82,24 @@ export const MapPage = () => {
 
   const handleCancelTool = () => {
     setActiveTool('none');
+  };
+
+  /**
+   * Navigates to /filters with a single atomic URL — avoids the two-setSearchParams
+   * race condition that would otherwise drop the tool reset or the shape write.
+   * Writes all default filter values so the /filters route always has explicit state.
+   */
+  const handleShapeCreated = (shape: DrawnShapeUrl) => {
+    const params = new URLSearchParams();
+    params.set(QUERY_PARAMS.MAP.LAT, String(mapState.lat));
+    params.set(QUERY_PARAMS.MAP.LNG, String(mapState.lng));
+    params.set(QUERY_PARAMS.MAP.ZOOM, String(mapState.zoom));
+    params.set(QUERY_PARAMS.MAP.TOOL, 'none');
+    params.set(QUERY_PARAMS.SHAPE.DATA, JSON.stringify(shape));
+    params.set(QUERY_PARAMS.FILTERS.STAR_COUNT, STAR_OPTIONS.join(','));
+    params.set(QUERY_PARAMS.FILTERS.IMAGE_TYPE, IMAGE_TYPE_OPTIONS.join(','));
+    params.set(QUERY_PARAMS.FILTERS.ZONE, ZONE_OPTIONS.join(','));
+    navigate(`${ROUTES.FILTERS}?${params.toString()}`);
   };
 
   const handleResults = useCallback(
@@ -124,7 +146,7 @@ export const MapPage = () => {
   return (
     <Root>
       <MapWrapper>
-        <MapView searchTarget={searchTarget} selectedResult={selectedResult} />
+        <MapView searchTarget={searchTarget} selectedResult={selectedResult} onShapeCreated={handleShapeCreated} />
       </MapWrapper>
 
       <CoordinateSearchBar onSearch={handleSearch} />

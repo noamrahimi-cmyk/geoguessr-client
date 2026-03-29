@@ -1,0 +1,1 @@
+export { StarRatingOptionProps } from './StarRatingOptionProps';

@@ -1,7 +1,7 @@
 // Interfaces
-import { DrawingTool } from '@/interfaces';
+import { DrawingTool, DrawnShapeUrl } from '@/interfaces';
 
 export interface DrawingControlManagerProps {
   activeTool: DrawingTool;
-  onDrawComplete: (tool: DrawingTool) => void;
+  onDrawComplete: (shape: DrawnShapeUrl) => void;
 }

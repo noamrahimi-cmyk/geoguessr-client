@@ -21,7 +21,7 @@
 
 ### 1. URL as Source of Truth for Map State
 
-Map position (`lat`, `lng`, `zoom`) and the active drawing tool are stored in URL search params.
+Map position (`lat`, `lng`, `zoom`), the active drawing tool, the drawn shape, and all filter state are stored in URL search params.
 
 **Why:**
 
@@ -29,13 +29,30 @@ Map position (`lat`, `lng`, `zoom`) and the active drawing tool are stored in UR
 - Browser back/forward navigation works naturally.
 - No need for global state management (Redux, Zustand) for map state.
 
-**URL format:**
+**Map page URL:**
 
 ```
-/map?lat=31.7683&lng=35.2137&zoom=8&tool=none
+/map?lat=31.7683&lng=35.2137&zoom=8&tool=polygon
 ```
 
-**Implementation:** `useMapUrlSync` hook + `parseMapUrlState` / `buildMapUrlParams` utils.
+**Filters page URL (after drawing a shape):**
+
+```
+/filters?lat=31.7683&lng=35.2137&zoom=8&tool=none
+         &shape={"shapeType":"circle","coordinates":[{"lat":31.77,"lng":35.21}],"circleRadius":5000}
+         &filterStarCount=0,1,2,3
+         &filterImageType=Type+A,Type+B
+         &filterZone=A,B,C,D
+         &filterImageDateFrom=2024-01-01
+```
+
+**Shape param:** `shape` — JSON-encoded `DrawnShapeUrl` object. Lives on the `/filters` route.
+**Filter params:** always explicitly written when navigating to `/filters`. Multi-select params are always present — an empty string (`''`) means the user deselected all options; `null` (absent) is treated as all-selected and only occurs on direct URL navigation.
+
+**Implementation:**
+- Map position → `useMapUrlSync` + `parseMapUrlState` / `buildMapUrlParams`
+- Shape → `parseShapeFromUrl` (reads from URL; written atomically by `MapPage.handleShapeCreated`)
+- Filters → `useFiltersUrlSync` (reads/writes individual filter params on `/filters` route)
 
 ---
 
@@ -45,7 +62,8 @@ react-leaflet's `useMap()` and `useMapEvents()` hooks can only be called inside 
 
 - `MapEventHandler` — render-null; listens to map move/zoom and writes to URL.
 - `FlyToController` — render-null; reacts to coordinate search results and calls `map.flyTo()`.
-- `DrawingControlManager` — render-null; bridges URL tool state to leaflet-draw handlers.
+- `DrawingControlManager` — render-null; bridges URL tool state to leaflet-draw handlers; fires `onDrawComplete(shape)` with the serialisable shape data when drawing finishes.
+- `ShapeRestoreController` — render-null; reads `shape` from URL and (re)draws the Leaflet layer whenever the URL changes. Single source of truth for shape rendering — replaces/clears the layer automatically.
 - `SearchMarker` — renders a Leaflet `<Marker>` + `<Popup>` at the search result location; must be inside `<MapContainer>` but does render visible UI.
 
 This pattern keeps `MapView.tsx` declarative and free of direct Leaflet imperative calls.
@@ -178,7 +196,72 @@ log('upload', JSON.stringify({ url }), 'received');
 
 ---
 
-### 9. React Query
+### 9. Shape & Filters Feature
+
+#### Flow
+
+1. User draws a circle or polygon on `/map`. `DrawingControlManager` extracts the serialisable shape data and fires `onDrawComplete(shape)`.
+2. `MapPage.handleShapeCreated` builds a single `/filters?...` URL containing: current `lat`/`lng`/`zoom`, `tool=none`, the JSON-encoded shape, and all filter defaults (multi-selects written explicitly).
+3. `navigate('/filters?...')` is a single atomic operation — no `setSearchParams` race condition, no dropped updates.
+4. `/filters` renders `FiltersPage`: the map (with `ShapeRestoreController` drawing the shape from URL) + `FiltersPanel` on the right.
+5. **Cancel** in `FiltersPanel` navigates back to `/map?lat=...&lng=...&zoom=...&tool=none` — removes shape and all filters.
+
+Only one shape exists at a time — drawing a new shape overwrites the URL, and `ShapeRestoreController` clears the old Leaflet layer before rendering the new one.
+
+**`DrawnShapeUrl` structure** (`src/interfaces/shape.interfaces.ts`):
+
+```json
+{
+  "shapeType": "circle",
+  "coordinates": [{ "lat": 31.77, "lng": 35.21 }],
+  "circleRadius": 5000
+}
+```
+
+For polygons, `circleRadius` is omitted and `coordinates` contains all polygon vertices.
+
+#### Filters Panel
+
+`FiltersPanel` lives in `FiltersPage/components/FiltersPanel/` and is always visible on the `/filters` route.
+
+**Filters and their URL params:**
+
+| Filter | URL param | Written on nav |
+|---|---|---|
+| Star Count | `filterStarCount` | `0,1,2,3` |
+| Image Type | `filterImageType` | `Type A,Type B` |
+| Zone | `filterZone` | `A,B,C,D` |
+| Image Date From | `filterImageDateFrom` | absent |
+| Image Date To | `filterImageDateTo` | absent |
+| Add Date From | `filterAddDateFrom` | absent |
+| Add Date To | `filterAddDateTo` | absent |
+
+Multi-select params are **always written** (never deleted). An empty string (`''`) means the user explicitly deselected all. A `null` (absent) is treated as all-selected and only occurs on direct URL navigation.
+
+**Send button** is disabled when any multi-select filter has zero options selected. Send fires `filtersService.send(shape, filters)` — a fire-and-forget POST to `VITE_FILTERS_ENDPOINT`.
+
+**Clear All button** resets multi-selects to defaults (writes full comma-separated values) and removes date params.
+
+#### Relevant files
+
+| File | Purpose |
+|---|---|
+| `src/interfaces/shape.interfaces.ts` | `DrawnShapeUrl`, `ShapeCoordinate` |
+| `src/interfaces/filters.interfaces.ts` | `FiltersPanelFilters` |
+| `src/constants/filterOptions.constants.ts` | `STAR_OPTIONS`, `IMAGE_TYPE_OPTIONS`, `ZONE_OPTIONS`, `MAX_STARS` |
+| `src/utils/shape.utils.ts` | `parseShapeFromUrl` |
+| `MapView/hooks/useDrawingControl.ts` | Extract shape from Leaflet event |
+| `MapView/controllers/ShapeRestoreController.tsx` | Render shape from URL on the map |
+| `FiltersPage/FiltersPage.tsx` | `/filters` route — map + FiltersPanel |
+| `FiltersPage/components/FiltersPanel/hooks/useFiltersUrlSync.ts` | Read/write all filter URL params |
+| `FiltersPage/components/FiltersPanel/components/MultiSelectFilter/` | Reusable accordion multi-select |
+| `FiltersPage/components/FiltersPanel/components/DateRangeFilter/` | Accordion date-range picker |
+| `FiltersPage/components/FiltersPanel/components/StarRatingOption/` | Star rating display for star count options |
+| `src/services/filters.service.ts` | POST shape + filters to backend |
+
+---
+
+### 10. React Query
 
 React Query is configured globally. The `queryClient` is initialized in `main.tsx` with sensible defaults (5-minute stale time, 1 retry).
 
@@ -196,16 +279,30 @@ useMapUrlSync (reads + writes URL)
     │
     ├──► MapView (initializes MapContainer with URL state)
     │       │
-    │       ├── MapEventHandler    ──► writes position back to URL on move
-    │       ├── FlyToController    ──► responds to coordinate search
+    │       ├── MapEventHandler       ──► writes position back to URL on move
+    │       ├── FlyToController       ──► responds to coordinate search
     │       ├── DrawingControlManager ──► activates leaflet-draw handlers
-    │       ├── SearchMarker       ──► places marker on coordinate search
-    │       └── ResultDetailPopup  ──► popup for selected result item
+    │       │       └── onDrawComplete(shape) ──► MapPage.saveShape → URL
+    │       ├── ShapeRestoreController ──► reads shape from URL, renders Leaflet layer
+    │       ├── SearchMarker          ──► places marker on coordinate search
+    │       └── ResultDetailPopup     ──► popup for selected result item
     │
     ├──► DrawingToolbar (reads activeTool, writes activeTool to URL)
     ├──► CoordinateSearchBar (raises coordinates → parent sets searchTarget state)
     ├──► UploadModal → useImageUpload → uploadService → openDrawer (URL + state)
-    └──► ResultsDrawer (reads results state, raises onItemClick → MapPage flies map)
+    ├──► ResultsDrawer (reads results state, raises onItemClick → MapPage flies map)
+    └──► DrawingControlManager ──► onDrawComplete(shape)
+             └──► MapPage.handleShapeCreated ──► navigate('/filters?lat=...&shape=...&filterZone=...&...')
+
+/filters route
+    │
+    ▼
+FiltersPage (reads shape + mapState from URL)
+    ├── MapView (ShapeRestoreController renders shape from URL)
+    └── FiltersPanel
+             ├── useFiltersUrlSync ──► reads/writes filter params
+             ├── Cancel ──────────────► navigate('/map?lat=...&lng=...&zoom=...&tool=none')
+             └── Send ────────────────► filtersService.send(shape, filters)
 ```
 
 ---

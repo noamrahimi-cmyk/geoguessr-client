@@ -1,0 +1,1 @@
+export { StarRatingOption } from './StarRatingOption';

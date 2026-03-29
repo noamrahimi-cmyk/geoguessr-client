@@ -16,3 +16,4 @@ export {
 export { ROUTES } from './routes.constants';
 export { QUERY_PARAMS } from './queryParams.constants';
 export { COORD_TOLERANCE } from './coordinate.constants';
+export { STAR_OPTIONS, IMAGE_TYPE_OPTIONS, ZONE_OPTIONS, MAX_STARS } from './filterOptions.constants';

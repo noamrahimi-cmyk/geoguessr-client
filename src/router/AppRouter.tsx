@@ -2,7 +2,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 // Pages
-import { Login, MapPage } from '@/pages';
+import { FiltersPage, Login, MapPage } from '@/pages';
 
 // Components
 import { ProtectedRoute } from '@/components';
@@ -18,6 +18,7 @@ export const AppRouter = () => (
     {/* Protected routes */}
     <Route element={<ProtectedRoute />}>
       <Route path={ROUTES.MAP} element={<MapPage />} />
+      <Route path={ROUTES.FILTERS} element={<FiltersPage />} />
     </Route>
 
     {/* Fallback */}

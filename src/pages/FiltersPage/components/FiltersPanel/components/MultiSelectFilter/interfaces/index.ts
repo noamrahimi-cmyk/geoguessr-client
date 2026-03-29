@@ -1,0 +1,1 @@
+export { MultiSelectFilterProps } from './MultiSelectFilterProps';
